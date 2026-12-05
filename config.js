@@ -2,7 +2,7 @@
  *  SETTINGS: safe to edit
  *
  *  This is the only file you need to change to update the wording,
- *  hashtags, links, skill-focus list or suggested LinkedIn post.
+ *  hashtags, links, quote rules or suggested LinkedIn post.
  *
  *  How to edit:
  *   - Change only the text inside the quote marks. Text is wrapped in
@@ -21,34 +21,21 @@ const SETTINGS = {
   org: 'The Job Hackers',
   program: 'Agile MBA™',
 
-  /* ---------- Card wording ---------- */
-  focusLabel: 'Building skills in',      // shown in the circle when there's no quote
-  quoteFallback: '#AlwaysAJobHacker',    // shown in the circle when there's no quote or focus
+  /* ---------- Quote ----------
+   * Everyone writes their own quote: why they're taking the Agile MBA™
+   * and what they hope to achieve. It's required, and fills the circle. */
+  quoteMinLength: 20,     // characters needed before the card can be downloaded
+  quoteMaxLength: 150,    // keep in step with maxlength on the quote box in index.html
 
   /* ---------- Links ---------- */
   courseUrl: 'https://www.thejobhackers.org/participant/',
   linkedinPage: 'https://www.linkedin.com/company/the-job-hackers/', // linked from the "How to post" guide
 
-  /* ---------- Skill improvement focus dropdown ---------- */
-  focusOptions: [
-    'Agile foundations',
-    'Scrum in practice',
-    'Product ownership & value',
-    'Flow, Kanban & WIP limits',
-    'Systems thinking',
-    'Estimation & uncertainty',
-    'TDD, BDD & technical debt',
-    'Psychological safety',
-    'Leading Agile teams',
-    'Helping teams adopt AI',
-    'Scrum certification (PSM I)',
-    'Moving into an Agile role',
-  ],
-
   /* ---------- Suggested LinkedIn post ----------
    * Placeholders filled in automatically:
    *   {cohort}    e.g. "the Q1 2027 cohort"
-   *   {focus}     the chosen skill focus
+   *   {quote}     the participant's quote
+   *   {country}   their country (the postCountry line is left out if they skip it)
    *   {courseUrl} the course link above
    * Anything in [square brackets] is a prompt for the participant to
    * replace in their own words. */
@@ -59,11 +46,10 @@ const SETTINGS = {
     "Some personal news: I'm part of {cohort} of the Agile MBA™ with The Job Hackers.",
     '[Write your own opening line, e.g. a question or a moment that made you sign up]',
   ],
-  postFocus: 'My main focus: {focus}.',
-  postFocusMissing: 'My main focus: [the skill you most want to build, e.g. Scrum, flow or systems thinking].',
+  postCountry: 'Joining from {country}, alongside people from all over the world. 🌍',
+  postQuote: 'Why I signed up: “{quote}”',
+  postQuoteMissing: 'Why I signed up: [your quote from the form will appear here]',
   postParagraphs: [
-    'Why now: [In a sentence or two, what made you sign up? A challenge at work, a career move, a team you want to help?]',
-    "{focusLine} [What will you do differently at work once you've built that skill?]",
     "Over six weeks of live sessions we'll cover [name 2 or 3 topics you're most curious about, e.g. Scrum, product development flow, systems thinking, psychological safety].",
     '[Optional: thank someone who recommended the course, or invite your network to join a future cohort.]',
     'Thanks to [type @The Job Hackers and pick their page from the list so they get tagged], a volunteer-led nonprofit helping people around the world grow their careers in modern knowledge work.',

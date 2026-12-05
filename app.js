@@ -1,5 +1,5 @@
 /* =========================================================
- * DESIGN CONFIG (developers). Wording, links, hashtags, the focus list
+ * DESIGN CONFIG (developers). Wording, links, hashtags, quote rules
  * and the post text live in config.js (SETTINGS) so anyone can edit them.
  * ========================================================= */
 const CONFIG = {
@@ -24,14 +24,13 @@ const CONFIG = {
   card: {
     size: 1080,
     // Same on every color (design rule): only the background artwork changes
-    text: '#333399',        // Lapis: name, role, country, cohort
+    text: '#333399',        // Lapis: name, role, cohort
     quoteText: '#FFFFFF',   // everything inside the quote circle is always white
     // Where things sit on the 1080×1080 card, measured from the blank artwork
     photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
     quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
-    // Name and role sit exactly where the designer put them; the country goes
-    // underneath, just above the top of the cohort line
-    nameBlock: { x: 34, firstBaseline: 821, maxTextBaseline: 873, maxCountryBaseline: 912, maxWidth: 560, countryMaxWidth: 420 },
+    // Name and role sit exactly where the designer put them
+    nameBlock: { x: 34, firstBaseline: 821, maxTextBaseline: 873, maxWidth: 560 },
     cohort: { x: 551, baseline: 989, size: 100 },
   },
 };
@@ -119,7 +118,6 @@ function getData() {
     company: v('company'),
     country: v('country'),
     cohort: v('cohort'),          // e.g. "Q4 2026"
-    focus: v('focus'),
     quote: v('quote'),
   };
 }
@@ -132,22 +130,6 @@ function roleLine(d) {
 }
 
 const cfont = (weight, size) => font(weight, size, CONFIG.cardFont);
-
-/** Small location pin whose tip sits at (x, baseY). */
-function drawPin(x, baseY, h, color, holeColor) {
-  const r = h * 0.36;
-  const cy = baseY - h + r;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, cy, r, 0.78 * Math.PI, 2.22 * Math.PI);
-  ctx.lineTo(x, baseY);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = holeColor;
-  ctx.beginPath();
-  ctx.arc(x, cy, r * 0.42, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 /** The photo (or placeholder / logo) clipped to the artwork's photo circle. */
 function drawPhoto(cx, cy, r) {
@@ -245,7 +227,7 @@ function drawCard(d, t) {
   // 2. Photo
   drawPhoto(C.photo.cx, C.photo.cy, C.photo.r);
 
-  // 3. Quote circle: the quote, or the skill focus, or a fallback line
+  // 3. Quote circle: the participant's own quote (required to download)
   const q = C.quote;
   const right = S - 30;
   ctx.textAlign = 'center';
@@ -254,18 +236,14 @@ function drawCard(d, t) {
     const f = fitInCircle(`“${d.quote}”`, 800, 42, 24, q.cx, q.cy, q.r, right);
     ctx.font = cfont(800, f.size);
     f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
-  } else if (d.focus) {
-    ctx.font = cfont(800, 26);
-    ctx.fillText(CONFIG.focusLabel.toUpperCase(), q.cx, q.cy - 50);
-    const f = fitInCircle(d.focus, 900, 50, 28, q.cx, q.cy + 22, q.r * 0.8, right);
-    ctx.font = cfont(900, f.size);
-    f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
   } else {
-    ctx.font = cfont(900, 40);
-    ctx.fillText(CONFIG.quoteFallback, q.cx, q.cy + 14);
+    // Preview only (the card can't be downloaded without a quote)
+    ctx.font = cfont(800, 40);
+    ctx.fillText('YOUR QUOTE', q.cx, q.cy - 8);
+    ctx.fillText('HERE', q.cx, q.cy + 42);
   }
 
-  // 4. Name, "Role, Organization" and country, bottom-left
+  // 4. Name and "Role, Organization", bottom-left
   const B = C.nameBlock;
   const lines = [];
   let nf = fitText(d.fullName, 800, 44, 32, B.maxWidth, 1, CONFIG.cardFont);
@@ -276,11 +254,6 @@ function drawCard(d, t) {
     const rf = fitText(role, 800, 44, 24, B.maxWidth, 1, CONFIG.cardFont);
     lines.push({ text: rf.lines[0], size: rf.size, weight: 800 });
   }
-  if (d.country) {
-    // shrink very long country names to fit
-    const cf = fitText(d.country, 600, 30, 22, B.countryMaxWidth, 1, CONFIG.cardFont);
-    lines.push({ text: cf.lines[0], size: cf.size, weight: 600, pin: true });
-  }
 
   // Lay the lines out from the design's name position, then only move the
   // block up if a two-line name pushes it past the space available
@@ -288,21 +261,13 @@ function drawCard(d, t) {
   const baselines = [];
   lines.forEach((l, i) => baselines.push(i === 0 ? B.firstBaseline : baselines[i - 1] + lineH(l)));
   let overflow = 0;
-  lines.forEach((l, i) => {
-    const limit = l.pin ? B.maxCountryBaseline : B.maxTextBaseline;
-    overflow = Math.max(overflow, baselines[i] - limit);
-  });
+  lines.forEach((l, i) => { overflow = Math.max(overflow, baselines[i] - B.maxTextBaseline); });
   ctx.textAlign = 'left';
   lines.forEach((l, i) => {
     const base = baselines[i] - overflow;
-    let x = B.x;
-    if (l.pin) {
-      drawPin(x + l.size * 0.32, base, l.size * 1.05, C.text, t.swatch[0]);
-      x += l.size * 0.85;
-    }
     ctx.font = cfont(l.weight, l.size);
     ctx.fillStyle = C.text;
-    ctx.fillText(l.text, x, base);
+    ctx.fillText(l.text, B.x, base);
   });
 
   // 5. Cohort, e.g. "Q1 • 2027"
@@ -336,14 +301,23 @@ function render() {
   $('drag-hint').hidden = !state.photo;
   $('move-photo').hidden = !state.photo;
   positionMoveButton();
-  // Quote counter, and what the skill focus does right now
-  $('quote-counter').textContent = `${$('quote').value.length}/150`;
-  const focusHint = $('focus-hint');
-  focusHint.textContent = d.quote
-    ? 'Your quote is shown on the card. Your focus is still used in your LinkedIn post.'
-    : 'With no quote, this is shown in the circle on your card.';
-  focusHint.classList.toggle('active', !d.quote);
-  const ready = !!$('fullName').value.trim();
+  // Quote: counter and how close it is to the minimum length
+  const qLen = d.quote.length, qMin = CONFIG.quoteMinLength;
+  $('quote-counter').textContent = `${$('quote').value.length}/${CONFIG.quoteMaxLength}`;
+  const qHint = $('quote-hint');
+  qHint.textContent = qLen >= qMin
+    ? 'Great, that’s on your card.'
+    : `Write at least ${qMin} characters to finish your card (${qMin - qLen} to go).`;
+  qHint.classList.toggle('done', qLen >= qMin);
+
+  // The card can only be downloaded/copied/shared with a name and a quote
+  const hasName = !!$('fullName').value.trim();
+  const hasQuote = qLen >= qMin;
+  const ready = hasName && hasQuote;
+  $('ready-hint').textContent = ready ? ''
+    : !hasName && !hasQuote ? 'Add your name and your quote to download your card.'
+    : !hasName ? 'Add your name to download your card.'
+    : 'Finish your quote to download your card.';
   $('download').disabled = !ready;
   $('copy-image').disabled = !ready;
   $('share-image').disabled = !ready;
@@ -377,12 +351,14 @@ let openerIndex = Math.floor(Math.random() * Math.max(1, CONFIG.postOpeners.leng
 function buildPost(d) {
   const vars = {
     cohort: d.cohort ? `the ${d.cohort} cohort` : 'the latest cohort',
-    focus: d.focus,
+    quote: d.quote,
+    country: d.country,
     courseUrl: CONFIG.courseUrl,
   };
-  vars.focusLine = d.focus ? fill(CONFIG.postFocus, vars) : CONFIG.postFocusMissing;
   return [
     fill(CONFIG.postOpeners[openerIndex], vars),
+    ...(d.country ? [fill(CONFIG.postCountry, vars)] : []),
+    d.quote ? fill(CONFIG.postQuote, vars) : CONFIG.postQuoteMissing,
     ...CONFIG.postParagraphs.map((p) => fill(p, vars)),
     CONFIG.postHashtags.join(' '),
   ].join('\n\n');
@@ -453,7 +429,7 @@ $('new-opener').addEventListener('click', () => {
   updatePost(getData());
 });
 
-/** Fill the cohort, focus and country inputs. */
+/** Fill the cohort dropdown and country suggestions. */
 function buildFormOptions() {
   const today = cohortToday();
   const current = quarterLabel(quarterOf(today));
@@ -463,9 +439,6 @@ function buildFormOptions() {
     cohortSel.add(new Option(label, label, false, label === current));
   });
 
-  const focusSel = $('focus');
-  focusSel.add(new Option('Choose a focus…', ''));
-  CONFIG.focusOptions.forEach((f) => focusSel.add(new Option(f, f)));
 
   const list = $('country-list');
   COUNTRIES.forEach((c) => list.appendChild(new Option(c)));
@@ -634,8 +607,6 @@ function buildAltText(d) {
   const role = roleLine(d);
   let text = `Card announcing that ${name}${role ? `, ${role},` : ''} is taking part in ${CONFIG.org}' ${CONFIG.program}`;
   text += d.cohort ? ` (${d.cohort} cohort).` : '.';
-  if (d.country) text += ` Location: ${d.country}.`;
-  if (d.focus) text += ` ${CONFIG.focusLabel}: ${d.focus}.`;
   if (d.quote) text += ` Quote: “${d.quote}”`;
   return text;
 }

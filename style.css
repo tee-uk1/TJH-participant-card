@@ -147,7 +147,9 @@ label, .label { font-weight: 700; font-size: 15px; color: var(--lapis); }
 .opt, .counter { font-weight: 400; color: var(--muted); }
 .counter { float: right; font-size: 12px; }
 .hint.field-intro { margin: 0; }
-#focus-hint.active { color: var(--lapis); font-weight: 700; }
+#quote-hint.done { color: var(--lapis); font-weight: 700; }
+.ready-hint { text-align: center; font-size: 15px; font-weight: 700; color: #a95400; margin: 0; min-height: 0; }
+.ready-hint:empty { display: none; }
 
 input[type="text"], textarea, select {
   font: inherit;
