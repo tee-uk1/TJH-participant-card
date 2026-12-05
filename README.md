@@ -8,11 +8,10 @@ It's a prototype that will be refined through the Kaizen process.
 
 ## What it does
 
-- **Form:** full name and a quote (both required), role, organization, cohort, country (used in the LinkedIn post) and an optional photo.
-- **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square (1080×1080), which suits the LinkedIn feed.
+- **Form:** full name and a quote (both required), role and organization (both optional, so nobody has to share their employment status), cohort, country (used in the LinkedIn post) and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
+- **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square, saved at 2000×2000 to match the artwork, which suits the LinkedIn feed.
 - **Photo:** zoom with a slider. To reposition it, tap the bright yellow **Move photo** button (on the photo itself, or next to the photo field), drag the photo (mouse or touch), then tap **Done**. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time. The button pulses briefly whenever a photo is added.
-  - Without a photo, the preview shows "YOUR PHOTO HERE" and a tip suggests adding one.
-  - The final image uses The Job Hackers logo in the photo circle instead.
+  - Without a photo, the circle shows the person's initials (e.g. "EG"), and a tip suggests adding a photo. Before a name is typed, it shows "YOUR PHOTO HERE".
 - **Getting the card out:**
   - **Download PNG** on any device.
   - **Copy image**, to paste straight into a LinkedIn post.
@@ -31,7 +30,7 @@ Each color is a blank piece of the designer's artwork (`assets/cards/`). It alre
 
 - **Photo:** inside the brush-stroke ring on the left.
 - **Name** and **Role, Organization** at the bottom left, in exactly the designer's position. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles shrink so they never run into the quote circle.
-- **Quote circle:** the participant's own quote: why they're taking the Agile MBA™ and what they hope to achieve. It's **required** (at least 20 characters, up to 150), because the course is about thinking things through rather than taking the easy option. Download, Copy image and Share stay locked until it's written, and the page says what's missing. The preview shows "YOUR QUOTE HERE" until then.
+- **Quote circle:** the participant's own quote: why they're taking the Agile MBA™ and what they hope to achieve. It's **required** (at least 40 characters, about one real sentence, and up to 120 so it stays big in the circle), because the course is about thinking things through rather than taking the easy option. Download, Copy image and Share stay locked until it's written, and the page says what's missing. The preview shows "YOUR QUOTE HERE" until then. The card adds its own “ ” marks, so any quote marks people wrap their quote in are removed.
 - **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
 Text colors are the same on every card: the name, role and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
@@ -44,7 +43,7 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 
 | Setting | What it controls |
 |---|---|
-| `quoteMinLength`, `quoteMaxLength` | How long the quote must be (20) and can be (150) |
+| `quoteMinLength`, `quoteMaxLength` | How long the quote must be (40) and can be (120). If you change the maximum, change `maxlength` on the quote box in `index.html` too |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
 | `postOpeners`, `postCountry`, `postQuote`, `postQuoteMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{quote}`, `{country}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant. The country line ("Joining from Canada…") is left out if they skip the country |
@@ -57,7 +56,7 @@ Commit the change to `main` and the live site updates in about 2 minutes.
 
 `cohorts.js` works out which quarters to offer from today's date, in Pacific Time. There's no server and nothing to update by hand.
 
-- **Default:** the current calendar quarter. Jan–Mar is Q1, Apr–Jun is Q2, Jul–Sep is Q3, Oct–Dec is Q4. There's one cohort per quarter.
+- **Default:** the current calendar quarter (Jan–Mar is Q1, Apr–Jun is Q2, Jul–Sep is Q3, Oct–Dec is Q4), except in a quarter's **last month** (March, June, September, December), when it starts on the **next** quarter, since that's who's signing up then. There's one cohort per quarter.
 - **Range:** the list starts at the previous quarter (but never before Q4 2026) and shows 4 quarters, so people who enrolled early can pick a future cohort.
 - **Rolling forward:** when a quarter ends, the oldest option drops off and the next one is added. For example, on April 1, 2027, Q4 2026 is removed and Q4 2027 is added. Cards already made are unaffected, since they're just images.
 - **Testing a future date:** add `?today=YYYY-MM-DD` to the URL, e.g. `…/?today=2027-04-01`.

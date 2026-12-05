@@ -4,10 +4,6 @@
  * ========================================================= */
 const CONFIG = {
   ...SETTINGS,
-  // Logo used inside the photo circle when someone downloads without a photo
-  logos: {
-    lapis: 'assets/logo-lapis.png',
-  },
   // Page font is Lato. The card text uses Montserrat, to match the artwork.
   headingFont: 'Lato',
   bodyFont: 'Lato',
@@ -22,7 +18,8 @@ const CONFIG = {
   ],
   // Shared by every theme (the blanks all use the same layout)
   card: {
-    size: 1080,
+    size: 1080,             // layout coordinates (all positions below are on a 1080×1080 card)
+    outputSize: 2000,       // the saved image is drawn at this size, matching the 2000×2000 artwork
     // Same on every color (design rule): only the background artwork changes
     text: '#333399',        // Lapis: name, role, cohort
     quoteText: '#FFFFFF',   // everything inside the quote circle is always white
@@ -47,9 +44,7 @@ const state = {
   zoom: 1,
   offset: { x: 0, y: 0 }, // photo pan, as a fraction of the photo circle's diameter
   avatar: null,            // where the photo circle was last drawn {cx, cy, r}
-  exporting: false,        // true while drawing the image people download/copy/share
   moving: false,           // "Move photo" mode: dragging on, page scroll over the card paused
-  logos: {},     // variant name -> HTMLImageElement
   cards: {},     // theme id -> blank artwork HTMLImageElement
 };
 
@@ -110,15 +105,29 @@ function fitText(text, weight, size, minSize, maxWidth, maxLines, family) {
   return { size: s, lines: wrap(text, maxWidth, maxLines) };
 }
 
+/** "edward gordon" → "Edward Gordon". Names with any capitals are left exactly as typed. */
+function fixLowercaseName(name) {
+  if (!name || name !== name.toLowerCase() || !/\p{Ll}/u.test(name)) return name;
+  return name.replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+}
+
+/** The card adds its own “ ” marks, so drop any the person typed around their quote. */
+function stripQuoteMarks(q) {
+  // Only when the whole quote is wrapped in marks, so "my teams'" and
+  // 'I said "hi"' are left alone
+  if (!/^["“”«‘'’]/.test(q)) return q;
+  return q.replace(/^["“”«‘'’]+\s*/, '').replace(/\s*["“”»’'‘]+$/, '').trim();
+}
+
 function getData() {
   const v = (id) => $(id).value.trim();
   return {
-    fullName: v('fullName') || 'Your Name',
+    fullName: fixLowercaseName(v('fullName')) || 'Your Name',
     role: v('role'),
     company: v('company'),
     country: v('country'),
     cohort: v('cohort'),          // e.g. "Q4 2026"
-    quote: v('quote'),
+    quote: stripQuoteMarks(v('quote')),
   };
 }
 
@@ -132,7 +141,16 @@ function roleLine(d) {
 const cfont = (weight, size) => font(weight, size, CONFIG.cardFont);
 
 /** The photo (or placeholder / logo) clipped to the artwork's photo circle. */
-function drawPhoto(cx, cy, r) {
+/** "Edward Gordon" → "EG", "Cher" → "C". */
+function initialsOf(name) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : '';
+  return (first + last).toUpperCase();
+}
+
+function drawPhoto(cx, cy, r, initials) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -153,17 +171,17 @@ function drawPhoto(cx, cy, r) {
   } else {
     // The circle runs off the card's left edge, so center on its visible part
     const vx = (Math.max(0, cx - r) + cx + r) / 2;
-    const logo = state.logos.lapis;
-    if (state.exporting && logo) {
-      // No photo in the final image: use The Job Hackers logo instead
-      const h = r * 1.15;
-      const w = (logo.width / logo.height) * h;
-      ctx.drawImage(logo, vx - w / 2, cy - h / 2, w, h);
+    ctx.fillStyle = CONFIG.card.text;
+    ctx.textAlign = 'center';
+    if (initials) {
+      // No photo: the person's initials, in the card's Lapis
+      ctx.font = cfont(900, r * 0.72);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, vx, cy + r * 0.04);
+      ctx.textBaseline = 'alphabetic';
     } else {
-      // Preview only: show where the photo will go
-      ctx.fillStyle = CONFIG.card.text;
+      // No name yet: show where the photo will go
       ctx.font = cfont(800, r * 0.2);
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('YOUR PHOTO', vx, cy - r * 0.13);
       ctx.fillText('HERE', vx, cy + r * 0.15);
@@ -225,7 +243,7 @@ function drawCard(d, t) {
   else { ctx.fillStyle = t.swatch[0]; ctx.fillRect(0, 0, S, S); }
 
   // 2. Photo
-  drawPhoto(C.photo.cx, C.photo.cy, C.photo.r);
+  drawPhoto(C.photo.cx, C.photo.cy, C.photo.r, initialsOf(fixLowercaseName($('fullName').value.trim())));
 
   // 3. Quote circle: the participant's own quote (required to download)
   const q = C.quote;
@@ -284,11 +302,13 @@ function drawCard(d, t) {
 function render() {
   const d = getData();
   const t = CONFIG.themes.find((x) => x.id === state.themeId);
-  const S = CONFIG.card.size;
-  if (canvas.width !== S || canvas.height !== S) {
-    canvas.width = S;
-    canvas.height = S;
+  const S = CONFIG.card.size, OUT = CONFIG.card.outputSize;
+  if (canvas.width !== OUT || canvas.height !== OUT) {
+    canvas.width = OUT;
+    canvas.height = OUT;
   }
+  // Lay out in 1080 coordinates, drawn at full 2000×2000 resolution
+  ctx.setTransform(OUT / S, 0, 0, OUT / S, 0, 0);
   ctx.clearRect(0, 0, S, S);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -329,7 +349,7 @@ function positionMoveButton() {
   if (btn.hidden || !state.avatar) return;
   const wrapRect = $('canvas-wrap').getBoundingClientRect();
   const cRect = canvas.getBoundingClientRect();
-  const k = cRect.width / canvas.width;
+  const k = cRect.width / CONFIG.card.size;
   const { cx, cy, r } = state.avatar;
   const x = cRect.left - wrapRect.left + cx * k - btn.offsetWidth / 2;
   const y = cRect.top - wrapRect.top + (cy - r * 0.7) * k - btn.offsetHeight / 2;
@@ -432,7 +452,7 @@ $('new-opener').addEventListener('click', () => {
 /** Fill the cohort dropdown and country suggestions. */
 function buildFormOptions() {
   const today = cohortToday();
-  const current = quarterLabel(quarterOf(today));
+  const current = quarterLabel(defaultCohort(today));
   const cohortSel = $('cohort');
   cohortOptions(today).forEach((q) => {
     const label = quarterLabel(q);
@@ -476,19 +496,10 @@ $('remove-photo').addEventListener('click', () => {
   render();
 });
 
-/**
- * The PNG people take away. It's drawn in "export" mode (the logo replaces
- * the "YOUR PHOTO HERE" placeholder), then the preview is redrawn.
- * toBlob copies the canvas as soon as it's called, so redrawing straight
- * after is safe.
- */
+/** The PNG people take away (exactly what the preview shows). */
 function exportBlob() {
-  state.exporting = true;
   render();
-  const blob = new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  state.exporting = false;
-  render();
-  return blob;
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
 const slugify = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -556,7 +567,8 @@ $('share-image').addEventListener('click', async () => {
 let drag = null;
 const toCanvas = (e) => {
   const rect = canvas.getBoundingClientRect();
-  return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
+  const S = CONFIG.card.size; // layout coordinates, same as state.avatar
+  return { x: (e.clientX - rect.left) * (S / rect.width), y: (e.clientY - rect.top) * (S / rect.height) };
 };
 /** Switch "Move photo" mode on or off. Off keeps normal page scrolling on phones. */
 function setMoving(on) {
@@ -603,7 +615,7 @@ canvas.addEventListener('pointercancel', endDrag);
 
 /* ---------- alt text ---------- */
 function buildAltText(d) {
-  const name = $('fullName').value.trim() || 'A participant';
+  const name = fixLowercaseName($('fullName').value.trim()) || 'A participant';
   const role = roleLine(d);
   let text = `Card announcing that ${name}${role ? `, ${role},` : ''} is taking part in ${CONFIG.org}' ${CONFIG.program}`;
   text += d.cohort ? ` (${d.cohort} cohort).` : '.';
@@ -641,9 +653,6 @@ $('copy-post').addEventListener('click', async () => {
   buildFormOptions();
   $('linkedin-page').href = CONFIG.linkedinPage;
   await Promise.all([
-    ...Object.entries(CONFIG.logos).map(async ([key, src]) => {
-      try { state.logos[key] = await loadImage(src); } catch { /* the preview still works */ }
-    }),
     // the blank card artwork for each theme
     ...CONFIG.themes.map(async (t) => {
       try { state.cards[t.id] = await loadImage(t.image); } catch { /* falls back to a plain color */ }

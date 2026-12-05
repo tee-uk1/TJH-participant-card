@@ -14,7 +14,8 @@
  *   Q3 2027       -> Q2 2027, Q3 2027, Q4 2027, Q1 2028   ...and so on
  *
  * The previous quarter stays listed so people who finish a cohort can still
- * share it into the next quarter.
+ * share it into the next quarter. The dropdown starts on the current quarter,
+ * or the next one during a quarter's last month (see defaultCohort).
  *
  * Quarters are worked out in Pacific Time, which the course runs on.
  *
@@ -49,6 +50,18 @@ function cohortOptions(date, cfg = COHORT_CONFIG) {
   return Array.from({ length: cfg.count }, (_, i) => fromIndex(start + i));
 }
 
+/**
+ * Which cohort the dropdown starts on. Normally the current quarter, but in
+ * the last month of a quarter (March, June, September, December) people are
+ * usually signing up for the next cohort, so it starts on that one instead.
+ */
+function defaultCohort(date, cfg = COHORT_CONFIG) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: cfg.timeZone, month: 'numeric' }).formatToParts(date);
+  const month = Number(parts.find((p) => p.type === 'month').value);
+  const current = quarterIndex(quarterOf(date, cfg.timeZone));
+  return fromIndex(month % 3 === 0 ? current + 1 : current);
+}
+
 /** Today's date, or the ?today=YYYY-MM-DD override used for testing. */
 function cohortToday() {
   const override = typeof location !== 'undefined' && new URLSearchParams(location.search).get('today');
@@ -57,5 +70,5 @@ function cohortToday() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { COHORT_CONFIG, quarterOf, cohortOptions, quarterLabel };
+  module.exports = { COHORT_CONFIG, quarterOf, cohortOptions, quarterLabel, defaultCohort };
 }
