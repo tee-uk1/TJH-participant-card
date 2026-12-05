@@ -24,8 +24,8 @@ const SETTINGS = {
   /* ---------- Quote ----------
    * Everyone writes their own quote: why they're taking the Agile MBA™
    * and what they hope to achieve. It's required, and fills the circle. */
-  quoteMinLength: 20,     // characters needed before the card can be downloaded
-  quoteMaxLength: 150,    // keep in step with maxlength on the quote box in index.html
+  quoteMinLength: 40,     // characters needed before the card can be downloaded (about one real sentence)
+  quoteMaxLength: 120,    // keeps the quote big in the circle; keep in step with maxlength on the quote box in index.html
 
   /* ---------- Links ---------- */
   courseUrl: 'https://www.thejobhackers.org/participant/',
