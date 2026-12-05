@@ -34,6 +34,8 @@ Each color is a blank piece of the designer's artwork (`assets/cards/`). It alre
 - **Quote circle:** the participant's quote, sized to fit the circle. If there's no quote, it shows "BUILDING SKILLS IN" and their skill focus. If there's neither, it shows `#AlwaysAJobHacker`.
 - **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
+Text colors are the same on every card: the name, role, country and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
+
 The positions of the photo, quote circle, name block and cohort are in `CONFIG.card` in `app.js`, measured from the blank artwork. If the designer changes the layout, update those numbers.
 
 ## Editing wording, links and lists (no coding needed)
@@ -91,7 +93,6 @@ The site is plain HTML, CSS and JavaScript with no build step. It's hosted on Gi
 
 ## Known limits
 
-- **Sunglow:** white text on the yellow quote circle is hard to read. It matches the designer's artwork, but it may be worth a darker text color for that one.
 - **Copy image** has been tested in a desktop browser, but not yet on a real phone.
 - **Share…** hasn't been tested at all yet: the button only appears in browsers that can share files (mainly phones), and none was available during development. It needs a first test on a real iPhone and Android phone.
 
