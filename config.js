@@ -35,7 +35,6 @@ const SETTINGS = {
    * Placeholders filled in automatically:
    *   {cohort}    e.g. "the Q1 2027 cohort"
    *   {quote}     the participant's quote
-   *   {country}   their country (the postCountry line is left out if they skip it)
    *   {courseUrl} the course link above
    * Anything in [square brackets] is a prompt for the participant to
    * replace in their own words. */
@@ -46,7 +45,6 @@ const SETTINGS = {
     "Some personal news: I'm part of {cohort} of the Agile MBA™ with The Job Hackers.",
     '[Write your own opening line, e.g. a question or a moment that made you sign up]',
   ],
-  postCountry: 'Joining from {country}, alongside people from all over the world. 🌍',
   postQuote: 'Why I signed up: “{quote}”',
   postQuoteMissing: 'Why I signed up: [your quote from the form will appear here]',
   postParagraphs: [
