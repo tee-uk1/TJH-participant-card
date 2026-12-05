@@ -6,7 +6,7 @@
   <title>Agile MBA™ Participant Card Generator | The Job Hackers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -66,6 +66,12 @@
       </div>
 
       <div class="field">
+        <label for="quote">Your quote <span class="opt">(optional)</span></label>
+        <textarea id="quote" name="quote" rows="3" maxlength="150" placeholder="Why you're taking part, in a sentence or two."></textarea>
+        <p class="hint">Shown in the circle on your card. Leave it blank to show your skill focus instead.</p>
+      </div>
+
+      <div class="field">
         <label for="photo">Your photo <span class="opt">(optional)</span></label>
         <input id="photo" name="photo" type="file" accept="image/*" />
         <div class="photo-controls" id="photo-controls" hidden>
@@ -79,18 +85,9 @@
         </div>
       </div>
 
-      <div class="field-row">
-        <div class="field">
-          <span class="label">Format</span>
-          <div class="seg" role="radiogroup">
-            <label><input type="radio" name="format" value="square" checked /> Square</label>
-            <label><input type="radio" name="format" value="landscape" /> Landscape</label>
-          </div>
-        </div>
-        <div class="field">
-          <span class="label">Theme</span>
-          <div class="swatches" id="swatches" role="radiogroup"></div>
-        </div>
+      <div class="field">
+        <span class="label">Color</span>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Card color"></div>
       </div>
     </form>
 

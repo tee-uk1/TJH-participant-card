@@ -8,9 +8,9 @@ It's a prototype that will be refined through the Kaizen process.
 
 ## What it does
 
-- **Form:** full name (required), role, organization, country, cohort, skill improvement focus and an optional photo.
-- **Card:** drawn live as people type, in two themes (**Lavender** and **Lapis**) and two sizes (**square** 1080×1080 and **landscape** 1200×627).
-- **Photo:** zoom with a slider. To reposition it, tap the bright yellow **Move photo** button (on the card's top-right corner, or next to the photo field), drag the photo (mouse or touch), then tap **Done**. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time. The button pulses briefly whenever a photo is added.
+- **Form:** full name (required), role, organization, country, cohort, skill improvement focus, an optional quote and an optional photo.
+- **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square (1080×1080), which suits the LinkedIn feed.
+- **Photo:** zoom with a slider. To reposition it, tap the bright yellow **Move photo** button (on the photo itself, or next to the photo field), drag the photo (mouse or touch), then tap **Done**. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time. The button pulses briefly whenever a photo is added.
   - Without a photo, the preview shows "YOUR PHOTO HERE" and a tip suggests adding one.
   - The final image uses The Job Hackers logo in the photo circle instead.
 - **Getting the card out:**
@@ -23,23 +23,18 @@ It's a prototype that will be refined through the Kaizen process.
 - **Alt text:** a ready-to-paste image description for screen-reader users.
 - **"How to post on LinkedIn" guide:** five steps, including tagging The Job Hackers' page.
 - **Phones:** the page works on phones as well as desktop.
-- **Privacy:** everything runs in the browser. Nothing people type or upload is sent anywhere. The only outside request is for Google Fonts (Lato).
+- **Privacy:** everything runs in the browser. Nothing people type or upload is sent anywhere. The only outside request is for Google Fonts (Lato for the page, Montserrat for the card).
 
 ## The card
 
-Top to bottom:
-1. Logo band
-2. "I'M TAKING PART IN THE AGILE MBA™"
-3. Photo inside a loop arrow
-4. Name
-5. Country, with a location pin
-6. Role · Organization
-7. "BUILDING SKILLS IN" chip with the chosen focus
-8. A forward-pointing ribbon with the cohort ("Q4 2026 COHORT") and `#AlwaysAJobHacker · thejobhackers.org`
+Each color is a blank piece of the designer's artwork (`assets/cards/`). It already contains the logo band, "I'm taking part in the AGILE MBA™", the white loop arrows, the brush-stroke photo ring, the empty quote circle and www.thejobhackers.org. The tool draws the rest on top, in Montserrat:
 
-The photo and text are centered together. Long names shrink to fit on one line, and only wrap onto two lines when they're very long. The photo gets a little smaller if it needs the room.
+- **Photo:** inside the brush-stroke ring on the left.
+- **Name**, then **Role, Organization**, then **country** with a location pin, at the bottom left. Long names shrink to fit, and wrap onto two lines only when they're very long. Long roles shrink so they never run into the quote circle.
+- **Quote circle:** the participant's quote, sized to fit the circle. If there's no quote, it shows "BUILDING SKILLS IN" and their skill focus. If there's neither, it shows `#AlwaysAJobHacker`.
+- **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
-All colors come from The Job Hackers brand palette: Lapis Lazuli `#333399`, Deep Saffron `#FF9933`, Mute Green `#99CC99`, and their tints. The font is Lato.
+The positions of the photo, quote circle, name block and cohort are in `CONFIG.card` in `app.js`, measured from the blank artwork. If the designer changes the layout, update those numbers.
 
 ## Editing wording, links and lists (no coding needed)
 
@@ -47,9 +42,8 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 
 | Setting | What it controls |
 |---|---|
-| `headlineIntro` | The line above "AGILE MBA™" on the card |
-| `focusLabel` | The label on the skill-focus chip ("Building skills in") |
-| `cardFooter` | The two items under the cohort in the card's footer |
+| `focusLabel` | Shown above the skill focus in the circle when there's no quote ("Building skills in") |
+| `quoteFallback` | Shown in the circle when there's no quote or focus (`#AlwaysAJobHacker`) |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
 | `focusOptions` | The skill improvement focus dropdown |
@@ -75,12 +69,13 @@ Commit the change to `main` and the live site updates in about 2 minutes.
 | `config.js` | Wording, links, focus list, post text, hashtags, cohort rules | Anyone |
 | `index.html` | The page and form | Developers |
 | `style.css` | Page styling, including the phone layout | Developers |
-| `app.js` | Card themes and drawing, the post and alt text, download/copy/share, Move photo mode | Developers |
+| `app.js` | Card themes, layout positions and drawing, the post and alt text, download/copy/share, Move photo mode | Developers |
 | `cohorts.js` | Works out the quarters in the cohort dropdown | Developers |
 | `countries.js` | Country suggestions for the Country field | Rarely |
-| `assets/` | The Lapis and white Job Hackers logos | Rarely |
+| `assets/cards/` | The blank card artwork, one image per color (2000×2000) | Designer |
+| `assets/` | The Job Hackers logos (used on the page, and in the photo circle when there's no photo) | Rarely |
 
-To change the card design (colors, layout, fonts), edit the `CONFIG` block and the drawing code in `app.js`.
+To add or replace a color, put the new blank in `assets/cards/` and add it to `CONFIG.themes` in `app.js`. It needs to use the same layout as the others.
 
 ## Run locally
 
@@ -96,6 +91,7 @@ The site is plain HTML, CSS and JavaScript with no build step. It's hosted on Gi
 
 ## Known limits
 
+- **Sunglow:** white text on the yellow quote circle is hard to read. It matches the designer's artwork, but it may be worth a darker text color for that one.
 - **Copy image** has been tested in a desktop browser, but not yet on a real phone.
 - **Share…** hasn't been tested at all yet: the button only appears in browsers that can share files (mainly phones), and none was available during development. It needs a first test on a real iPhone and Android phone.
 

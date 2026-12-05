@@ -4,44 +4,32 @@
  * ========================================================= */
 const CONFIG = {
   ...SETTINGS,
-  // Logo variants (transparent PNGs). Each theme picks one via its `logo` key.
+  // Logo used inside the photo circle when someone downloads without a photo
   logos: {
-    white: 'assets/logo-white.png',
     lapis: 'assets/logo-lapis.png',
   },
-  // Brand fonts: Lato (primary). To try Poppins (secondary) for headings,
-  // add it to the Google Fonts link in index.html and set headingFont: 'Poppins'.
+  // Page font is Lato. The card text uses Montserrat, to match the artwork.
   headingFont: 'Lato',
   bodyFont: 'Lato',
-  // Card themes. Every color is from the brand tonal maps: Lapis Lazuli
-  // #333399, Deep Saffron #FF9933, Mute Green #99CC99 and their tints.
-  // Lavender is the Lapis tint #CACAED.
-  // The first theme is the default.
+  cardFont: 'Montserrat',
+  // Card themes: the designer's blank artwork (2000×2000, drawn at 1080×1080).
+  // Everything else on the card is drawn on top. The first theme is the default.
   themes: [
-    {
-      id: 'lavender', name: 'Lavender', swatch: ['#CACAED', '#FF9933'],
-      bg: '#CACAED', band: '#FFFBF7', ring: '#FF9933', halo: '#FFFBF7',
-      loop: '#FFFBF7', loopAlpha: 0.8,
-      text: '#333399', muted: '#1F1F5E',
-      avatarBg: '#F6F6FC', avatarText: '#333399',
-      chipBg: '#333399', chipLabel: '#FFB66E', chipText: '#FFFBF7',
-      ribbon: '#FFFBF7', ribbonAlpha: 0.95, cohort: '#438543', tags: '#333399',
-      logo: 'lapis',
-    },
-    {
-      id: 'lapis', name: 'Lapis', swatch: ['#1F1F5E', '#FF9933'],
-      bg: '#1F1F5E', band: '#161641', ring: '#FF9933', halo: '#29297C',
-      loop: '#5454C6', loopAlpha: 0.35,
-      text: '#FFFBF7', muted: '#CACAED',
-      avatarBg: '#333399', avatarText: '#FFFBF7',
-      chipBg: '#FF9933', chipLabel: '#1F1F5E', chipText: '#1F1F5E',
-      ribbon: '#333399', ribbonAlpha: 1, cohort: '#99CC99', tags: '#FFB66E',
-      logo: 'white',
-    },
+    { id: 'lapis',   name: 'Lapis',   image: 'assets/cards/lapis.jpg',   swatch: ['#C8C8F0', '#39379A'] },
+    { id: 'lime',    name: 'Lime',    image: 'assets/cards/lime.jpg',    swatch: ['#B9D8C7', '#59A857'] },
+    { id: 'saffron', name: 'Saffron', image: 'assets/cards/saffron.jpg', swatch: ['#F6BC89', '#F38734'] },
+    { id: 'sunglow', name: 'Sunglow', image: 'assets/cards/sunglow.jpg', swatch: ['#F7E8B7', '#FEBC06'] },
   ],
-  formats: {
-    square:    { w: 1080, h: 1080 },
-    landscape: { w: 1200, h: 627 },
+  // Shared by every theme (the blanks all use the same layout)
+  card: {
+    size: 1080,
+    text: '#333399',        // Lapis: name, role, country, cohort
+    quoteText: '#FFFFFF',   // text inside the quote circle
+    // Where things sit on the 1080×1080 card, measured from the blank artwork
+    photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
+    quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
+    nameBlock: { x: 34, lastBaseline: 873, maxWidth: 560 },
+    cohort: { x: 551, baseline: 996, size: 118 },
   },
 };
 
@@ -60,6 +48,7 @@ const state = {
   exporting: false,        // true while drawing the image people download/copy/share
   moving: false,           // "Move photo" mode: dragging on, page scroll over the card paused
   logos: {},     // variant name -> HTMLImageElement
+  cards: {},     // theme id -> blank artwork HTMLImageElement
 };
 
 /* ---------- helpers ---------- */
@@ -107,15 +96,15 @@ function wrap(text, maxWidth, maxLines) {
 }
 
 /** Choose the largest font size (down to min) at which text fits within maxLines. */
-function fitText(text, weight, size, minSize, maxWidth, maxLines) {
+function fitText(text, weight, size, minSize, maxWidth, maxLines, family) {
   let s = size;
   for (; s > minSize; s -= 2) {
-    ctx.font = font(weight, s);
+    ctx.font = font(weight, s, family);
     const words = text.split(/\s+/).filter(Boolean);
     const longestWord = Math.max(0, ...words.map((w) => ctx.measureText(w).width));
     if (longestWord <= maxWidth && wrap(text, maxWidth, 99).length <= maxLines) break;
   }
-  ctx.font = font(weight, s);
+  ctx.font = font(weight, s, family);
   return { size: s, lines: wrap(text, maxWidth, maxLines) };
 }
 
@@ -128,93 +117,37 @@ function getData() {
     country: v('country'),
     cohort: v('cohort'),          // e.g. "Q4 2026"
     focus: v('focus'),
-    format: document.querySelector('input[name="format"]:checked').value,
+    quote: v('quote'),
   };
 }
 
-/* ---------- drawing primitives ---------- */
+/* ---------- drawing ---------- */
 
-// Canvas letter-spacing isn't supported everywhere (e.g. older Safari); skip it there.
-const HAS_LETTER_SPACING = 'letterSpacing' in CanvasRenderingContext2D.prototype;
-function withLetterSpacing(px, fn) {
-  if (HAS_LETTER_SPACING) ctx.letterSpacing = `${px}px`;
-  fn();
-  if (HAS_LETTER_SPACING) ctx.letterSpacing = '0px';
+function roleLine(d) {
+  if (d.role && d.company) return `${d.role} · ${d.company}`;
+  return d.role || d.company || '';
 }
 
-/** Thick arc with a rounded tail and an arrowhead at its end (clockwise). */
-function drawLoopArrow(cx, cy, r, start, end, width, color, alpha = 1) {
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = width;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, start, end);
-  ctx.stroke();
+const cfont = (weight, size) => font(weight, size, CONFIG.cardFont);
 
-  // Arrowhead: tangent points along the clockwise direction of travel
-  const px = cx + Math.cos(end) * r;
-  const py = cy + Math.sin(end) * r;
-  const tx = -Math.sin(end), ty = Math.cos(end); // tangent
-  const nx = Math.cos(end), ny = Math.sin(end);  // radial
-  const len = width * 1.5, half = width * 1.15;
-  ctx.beginPath();
-  ctx.moveTo(px + tx * len, py + ty * len);
-  ctx.lineTo(px + nx * half, py + ny * half);
-  ctx.lineTo(px - nx * half, py - ny * half);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-/** Rounded ribbon that ends in an arrow point on the right ("moving forward"). */
-function drawRibbonArrow(x, y, w, h, color, alpha = 1) {
-  const tip = h * 0.55;
-  const r = h / 2;
-  ctx.save();
-  ctx.globalAlpha = alpha;
+/** Small location pin whose tip sits at (x, baseY). */
+function drawPin(x, baseY, h, color, holeColor) {
+  const r = h * 0.36;
+  const cy = baseY - h + r;
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - tip, y);
-  ctx.lineTo(x + w, y + h / 2);
-  ctx.lineTo(x + w - tip, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5);
+  ctx.arc(x, cy, r, 0.78 * Math.PI, 2.22 * Math.PI);
+  ctx.lineTo(x, baseY);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
+  ctx.fillStyle = holeColor;
+  ctx.beginPath();
+  ctx.arc(x, cy, r * 0.42, 0, Math.PI * 2);
+  ctx.fill();
 }
 
-/** Draw the logo `h` px tall. align: left | center | right (x is that edge/center). */
-function drawBrand(t, x, top, h, align = 'left') {
-  const logo = state.logos[t.logo];
-  if (logo) {
-    const w = (logo.width / logo.height) * h;
-    const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-    ctx.drawImage(logo, left, top, w, h);
-    return;
-  }
-  ctx.fillStyle = t.text;
-  ctx.font = font(900, h * 0.25);
-  ctx.textAlign = align;
-  ctx.fillText(CONFIG.org.toUpperCase(), x, top + h * 0.5);
-  ctx.textAlign = 'left';
-}
-
-function drawAvatar(t, cx, cy, r) {
-  // Soft outer halo, then the Saffron ring
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 20, 0, Math.PI * 2);
-  ctx.fillStyle = t.halo;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
-  ctx.fillStyle = t.ring;
-  ctx.fill();
-
+/** The photo (or placeholder / logo) clipped to the artwork's photo circle. */
+function drawPhoto(cx, cy, r) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -233,240 +166,137 @@ function drawAvatar(t, cx, cy, r) {
     state.offset.y = Math.max(-maxY, Math.min(maxY, state.offset.y));
     ctx.drawImage(img, cx - w / 2 + state.offset.x * d, cy - h / 2 + state.offset.y * d, w, h);
   } else {
-    ctx.fillStyle = t.avatarBg;
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    const logo = state.logos[t.logo];
+    // The circle runs off the card's left edge, so center on its visible part
+    const vx = (Math.max(0, cx - r) + cx + r) / 2;
+    const logo = state.logos.lapis;
     if (state.exporting && logo) {
-      // No photo in the final image: use the theme's Job Hackers logo instead
-      const h = r * 1.22;
+      // No photo in the final image: use The Job Hackers logo instead
+      const h = r * 1.15;
       const w = (logo.width / logo.height) * h;
-      ctx.drawImage(logo, cx - w / 2, cy - h / 2, w, h);
+      ctx.drawImage(logo, vx - w / 2, cy - h / 2, w, h);
     } else {
       // Preview only: show where the photo will go
-      ctx.fillStyle = t.avatarText;
-      ctx.font = font(900, r * 0.24);
+      ctx.fillStyle = CONFIG.card.text;
+      ctx.font = cfont(800, r * 0.2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      withLetterSpacing(r * 0.02, () => {
-        ctx.fillText('YOUR PHOTO', cx, cy - r * 0.15);
-        ctx.fillText('HERE', cx, cy + r * 0.17);
-      });
+      ctx.fillText('YOUR PHOTO', vx, cy - r * 0.13);
+      ctx.fillText('HERE', vx, cy + r * 0.15);
       ctx.textBaseline = 'alphabetic';
     }
   }
   ctx.restore();
 }
 
-/** Filled "BUILDING SKILLS IN · …" chip centered on cx. Returns its bottom y. */
-function drawFocusChip(t, focus, cx, top, s, maxW) {
-  const h = 46 * s;
-  const padX = 22 * s;
-  ctx.font = font(900, 20 * s);
-  const label = CONFIG.focusLabel.toUpperCase();
-  const gap = 12 * s;
-  const labelW = ctx.measureText(label).width;
-  ctx.font = font(700, 24 * s);
-  let text = focus;
-  while (text.length > 1 && labelW + gap + ctx.measureText(text).width + padX * 2 > maxW) text = text.slice(0, -2) + '…';
-  const w = labelW + gap + ctx.measureText(text).width + padX * 2;
-  const x = cx - w / 2;
-
-  ctx.fillStyle = t.chipBg;
-  roundRect(x, top, w, h, h / 2);
-  ctx.fill();
-
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = t.chipLabel;
-  ctx.font = font(900, 20 * s);
-  ctx.fillText(label, x + padX, top + h / 2 + 1);
-  ctx.fillStyle = t.chipText;
-  ctx.font = font(700, 24 * s);
-  ctx.fillText(text, x + padX + labelW + gap, top + h / 2 + 1);
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'center';
-  return top + h;
-}
-
-function roleLine(d) {
-  if (d.role && d.company) return `${d.role} · ${d.company}`;
-  return d.role || d.company || '';
-}
-
-function cohortLine(d) {
-  return d.cohort ? `${d.cohort} Cohort`.toUpperCase() : '';
-}
-
-/** Small location pin whose tip sits at (x, baseY). */
-function drawPin(x, baseY, h, color, holeColor) {
-  const r = h * 0.36;
-  const cy = baseY - h + r;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, cy, r, 0.78 * Math.PI, 2.22 * Math.PI);
-  ctx.lineTo(x, baseY);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = holeColor;
-  ctx.beginPath();
-  ctx.arc(x, cy, r * 0.42, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-/**
- * Name, then country (with a pin), then role · organization, then the focus
- * chip, all centered on cx from `top`. With `dry` set it only measures.
- * `sc` scales every size so the same code serves both formats.
- * Returns the y of the bottom of the block.
- */
-function drawPersonBlock(d, t, cx, top, maxW, sc, dry = false) {
-  ctx.textAlign = 'center';
-
-  // Name: big and bold. Shrink to stay on one line; wrap to two only for very long names
-  const name = d.fullName.toUpperCase();
-  let nf = fitText(name, 900, 74 * sc, 46 * sc, maxW, 1);
-  ctx.font = font(900, nf.size);
-  if (wrap(name, maxW, 99).length > 1) nf = fitText(name, 900, 54 * sc, 36 * sc, maxW, 2);
-  const nameLH = nf.size * 1.04;
-  let base = top + nf.size * 0.9;
-  if (!dry) {
-    ctx.fillStyle = t.text;
-    withLetterSpacing(1 * sc, () => nf.lines.forEach((l, i) => ctx.fillText(l, cx, base + i * nameLH)));
+/** Greedy wrap where each line can have its own maximum width. */
+function wrapVariable(words, widthOf) {
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (!line || ctx.measureText(test).width <= widthOf(lines.length)) line = test;
+    else { lines.push(line); line = word; }
   }
-  base += (nf.lines.length - 1) * nameLH;
+  if (line) lines.push(line);
+  return lines;
+}
 
-  // Country, directly under the name
-  if (d.country) {
-    const size = 26 * sc;
-    base += size * 1.75;
-    ctx.font = font(900, size);
-    const text = d.country.toUpperCase();
-    const spacing = 3 * sc;
-    const textW = ctx.measureText(text).width + (HAS_LETTER_SPACING ? spacing * text.length : 0);
-    const pinW = size * 0.75, gap = size * 0.4;
-    const startX = cx - (pinW + gap + textW) / 2;
-    if (!dry) {
-      drawPin(startX + pinW / 2, base, size * 1.05, t.ring, t.bg);
-      ctx.fillStyle = t.muted;
-      ctx.textAlign = 'left';
-      ctx.font = font(900, size);
-      withLetterSpacing(spacing, () => ctx.fillText(text, startX + pinW + gap, base));
-      ctx.textAlign = 'center';
+/** Fit text inside a circle that may run off the card's right edge, centered on it. */
+function fitInCircle(text, weight, maxSize, minSize, cx, cy, r, rightLimit) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const widthAt = (y, k) => {
+    const half = Math.sqrt(Math.max(0, r * r - (y - cy) ** 2)) * k;
+    return Math.min(half * 2, (rightLimit - cx) * 2);
+  };
+  for (let size = maxSize; size >= minSize; size -= 2) {
+    ctx.font = cfont(weight, size);
+    const lh = size * 1.22;
+    let n = 1, lines = [];
+    for (let pass = 0; pass < 4; pass++) {
+      const top = cy - ((n - 1) * lh) / 2;
+      lines = wrapVariable(words, (i) => widthAt(top + i * lh, 0.93));
+      if (lines.length === n) break;
+      n = lines.length;
     }
+    const top = cy - ((lines.length - 1) * lh) / 2;
+    const fitsVertically = ((lines.length - 1) * lh) / 2 + size * 0.6 < r * 0.8;
+    const fitsWidth = lines.every((l, i) => ctx.measureText(l).width <= widthAt(top + i * lh, 0.96) + 1);
+    if (fitsVertically && fitsWidth) return { size, lh, lines, top };
   }
-
-  // Role · organization
-  const role = roleLine(d);
-  if (role) {
-    const rf = fitText(role, 700, 32 * sc, 20 * sc, maxW, 1);
-    base += rf.size * 1.6;
-    if (!dry) {
-      ctx.fillStyle = t.text;
-      ctx.fillText(rf.lines[0], cx, base);
-    }
-  }
-
-  // Focus chip
-  if (d.focus) {
-    const chipTop = base + 26 * sc;
-    base = dry ? chipTop + 46 * sc * 1.05 : drawFocusChip(t, d.focus, cx, chipTop, sc * 1.05, maxW);
-  }
-  return base;
+  ctx.font = cfont(weight, minSize);
+  const lh = minSize * 1.22;
+  const lines = wrap(text, (rightLimit - cx) * 2, 7);
+  return { size: minSize, lh, lines, top: cy - ((lines.length - 1) * lh) / 2 };
 }
 
-/** Cohort line and the cardFooter items, centered on a forward-pointing ribbon. */
-function drawFooter(d, t, cx, ribbonX, ribbonY, ribbonW, ribbonH, sc) {
-  drawRibbonArrow(ribbonX, ribbonY, ribbonW, ribbonH, t.ribbon, t.ribbonAlpha);
+function drawCard(d, t) {
+  const C = CONFIG.card;
+  const S = C.size;
+
+  // 1. The designer's blank artwork: logo band, headline, arrows, brush ring,
+  //    empty photo circle, quote circle and web address are all in it
+  const art = state.cards[t.id];
+  if (art) ctx.drawImage(art, 0, 0, S, S);
+  else { ctx.fillStyle = t.swatch[0]; ctx.fillRect(0, 0, S, S); }
+
+  // 2. Photo
+  drawPhoto(C.photo.cx, C.photo.cy, C.photo.r);
+
+  // 3. Quote circle: the quote, or the skill focus, or a fallback line
+  const q = C.quote;
+  const right = S - 30;
   ctx.textAlign = 'center';
-  const tags = CONFIG.cardFooter.join('   ·   ');
-  const line = cohortLine(d);
-  const maxW = ribbonW - ribbonH * 1.4;
-  const mid = ribbonY + ribbonH / 2;
-  if (line) {
-    ctx.fillStyle = t.cohort;
-    const f = fitText(line, 900, 28 * sc, 18 * sc, maxW, 1);
-    withLetterSpacing(1.5 * sc, () => ctx.fillText(f.lines[0], cx, mid - 6 * sc));
-    ctx.fillStyle = t.tags;
-    ctx.font = font(900, 26 * sc);
-    ctx.fillText(tags, cx, mid + 30 * sc);
+  ctx.fillStyle = C.quoteText;
+  if (d.quote) {
+    const f = fitInCircle(`“${d.quote}”`, 800, 42, 24, q.cx, q.cy, q.r, right);
+    ctx.font = cfont(800, f.size);
+    f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
+  } else if (d.focus) {
+    ctx.font = cfont(800, 26);
+    ctx.fillText(CONFIG.focusLabel.toUpperCase(), q.cx, q.cy - 50);
+    const f = fitInCircle(d.focus, 900, 50, 28, q.cx, q.cy + 22, q.r * 0.8, right);
+    ctx.font = cfont(900, f.size);
+    f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
   } else {
-    ctx.fillStyle = t.tags;
-    ctx.font = font(900, 28 * sc);
-    ctx.fillText(tags, cx, mid + 10 * sc);
+    ctx.font = cfont(900, 40);
+    ctx.fillText(CONFIG.quoteFallback, q.cx, q.cy + 14);
   }
-}
 
-/** Top band with the logo and a Saffron rule under it. */
-function drawBand(t, W, h, logoH, logoX, align) {
-  ctx.fillStyle = t.band;
-  ctx.fillRect(0, 0, W, h);
-  ctx.fillStyle = t.ring;
-  ctx.fillRect(0, h, W, Math.max(5, h * 0.04));
-  drawBrand(t, logoX, (h - logoH) / 2, logoH, align);
-}
+  // 4. Name, "Role, Organization" and country, bottom-left
+  const B = C.nameBlock;
+  const lines = [];
+  let nf = fitText(d.fullName, 800, 44, 32, B.maxWidth, 1, CONFIG.cardFont);
+  if (ctx.measureText(d.fullName).width > B.maxWidth) nf = fitText(d.fullName, 800, 40, 26, B.maxWidth, 2, CONFIG.cardFont);
+  nf.lines.forEach((l) => lines.push({ text: l, size: nf.size, weight: 800 }));
+  const role = [d.role, d.company].filter(Boolean).join(', ');
+  if (role) {
+    const rf = fitText(role, 800, 44, 24, B.maxWidth, 1, CONFIG.cardFont);
+    lines.push({ text: rf.lines[0], size: rf.size, weight: 800 });
+  }
+  if (d.country) lines.push({ text: d.country, size: 30, weight: 600, pin: true });
 
-/* ---------- layouts ---------- */
+  const lineH = (l) => l.size * 1.18;
+  let base = B.lastBaseline - lines.slice(1).reduce((sum, l) => sum + lineH(l), 0);
+  ctx.textAlign = 'left';
+  lines.forEach((l, i) => {
+    if (i > 0) base += lineH(l);
+    let x = B.x;
+    if (l.pin) {
+      drawPin(x + l.size * 0.32, base, l.size * 1.05, C.text, t.swatch[0]);
+      x += l.size * 0.85;
+    }
+    ctx.font = cfont(l.weight, l.size);
+    ctx.fillStyle = C.text;
+    ctx.fillText(l.text, x, base);
+  });
 
-function drawSquare(d, t, W, H) {
-  const cx = W / 2;
-  ctx.fillStyle = t.bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Background "iteration" loops, partly off-canvas, behind everything
-  drawLoopArrow(-30, 600, 300, -0.42 * Math.PI, 0.38 * Math.PI, 54, t.loop, t.loopAlpha);
-  drawLoopArrow(W + 15, 540, 280, 0.58 * Math.PI, 1.38 * Math.PI, 54, t.loop, t.loopAlpha); // arrowhead below the logo band and inside the right edge
-
-  drawBand(t, W, 150, 118, cx, 'center');
-
-  // Headline
-  ctx.textAlign = 'center';
-  ctx.fillStyle = t.text;
-  ctx.font = font(900, 34);
-  withLetterSpacing(4, () => ctx.fillText(`${CONFIG.headlineIntro} the`.toUpperCase(), cx, 218));
-  const hf = fitText(CONFIG.program.toUpperCase(), 900, 108, 70, W - 120, 1);
-  ctx.fillText(hf.lines[0], cx, 318);
-
-  // Photo (inside its sprint loop) and the person block, centered together
-  // in the space between the headline and the footer ribbon
-  const areaTop = 360, areaBottom = 935, gap = 26;
-  const blockH = drawPersonBlock(d, t, cx, 0, W - 160, 1, true);
-  // Shrink the photo if a long name plus every optional field won't fit
-  const r = Math.max(84, Math.min(112, (areaBottom - areaTop - gap - blockH) / 2 - 56));
-  const loopR = r + 46, extent = loopR + 10;
-  const total = extent * 2 + gap + blockH;
-  const ay = areaTop + Math.max(0, (areaBottom - areaTop - total) / 2) + extent;
-  drawLoopArrow(cx, ay, loopR, -0.2 * Math.PI, 1.55 * Math.PI, 18, t.loop, Math.min(1, t.loopAlpha + 0.25));
-  drawAvatar(t, cx, ay, r);
-  drawPersonBlock(d, t, cx, ay + extent + gap, W - 160, 1);
-
-  drawFooter(d, t, cx, 70, 955, W - 120, 96, 0.95);
-}
-
-function drawLandscape(d, t, W, H) {
-  ctx.fillStyle = t.bg;
-  ctx.fillRect(0, 0, W, H);
-
-  drawLoopArrow(W + 5, 370, 230, 0.58 * Math.PI, 1.4 * Math.PI, 42, t.loop, t.loopAlpha); // arrowhead below the logo band and inside the right edge
-
-  drawBand(t, W, 96, 76, 40, 'left');
-  // Headline in the band, right side
-  ctx.textAlign = 'right';
-  ctx.fillStyle = t.text;
-  ctx.font = font(900, 22);
-  withLetterSpacing(3, () => ctx.fillText(`${CONFIG.headlineIntro} the`.toUpperCase(), W - 44, 42));
-  ctx.font = font(900, 40);
-  ctx.fillText(CONFIG.program.toUpperCase(), W - 44, 80);
-
-  // Left column: avatar in its loop
-  const acx = 230, ay = 372, r = 112;
-  drawLoopArrow(acx, ay, r + 46, -0.2 * Math.PI, 1.55 * Math.PI, 18, t.loop, Math.min(1, t.loopAlpha + 0.25));
-  drawAvatar(t, acx, ay, r);
-
-  // Right column: centered text
-  const colX = 440, colW = W - colX - 50, cx = colX + colW / 2;
-  const blockH = drawPersonBlock(d, t, cx, 0, colW, 0.8, true);
-  drawPersonBlock(d, t, cx, 120 + Math.max(0, (360 - blockH) / 2), colW, 0.8);
-  drawFooter(d, t, cx, colX, 500, colW, 92, 0.78);
+  // 5. Cohort, e.g. "Q1 • 2027"
+  if (d.cohort) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = C.text;
+    ctx.font = cfont(900, C.cohort.size);
+    ctx.fillText(d.cohort.replace(' ', ' • '), C.cohort.x, C.cohort.baseline);
+  }
 }
 
 /* ---------- render ---------- */
@@ -474,28 +304,44 @@ function drawLandscape(d, t, W, H) {
 function render() {
   const d = getData();
   const t = CONFIG.themes.find((x) => x.id === state.themeId);
-  const { w: W, h: H } = CONFIG.formats[d.format];
-  if (canvas.width !== W || canvas.height !== H) {
-    canvas.width = W;
-    canvas.height = H;
+  const S = CONFIG.card.size;
+  if (canvas.width !== S || canvas.height !== S) {
+    canvas.width = S;
+    canvas.height = S;
   }
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, S, S);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 
-  if (d.format === 'landscape') drawLandscape(d, t, W, H);
-  else drawSquare(d, t, W, H);
+  drawCard(d, t);
 
   updatePost(d);
   $('alt-text').value = buildAltText(d);
   $('photo-nudge').hidden = !!state.photo;
   $('drag-hint').hidden = !state.photo;
   $('move-photo').hidden = !state.photo;
+  positionMoveButton();
   const ready = !!$('fullName').value.trim();
   $('download').disabled = !ready;
   $('copy-image').disabled = !ready;
   $('share-image').disabled = !ready;
 }
+
+/** Pin the on-card Move photo button near the top of the photo, clear of the headline and name. */
+function positionMoveButton() {
+  const btn = $('move-photo');
+  if (btn.hidden || !state.avatar) return;
+  const wrapRect = $('canvas-wrap').getBoundingClientRect();
+  const cRect = canvas.getBoundingClientRect();
+  const k = cRect.width / canvas.width;
+  const { cx, cy, r } = state.avatar;
+  const x = cRect.left - wrapRect.left + cx * k - btn.offsetWidth / 2;
+  const y = cRect.top - wrapRect.top + (cy - r * 0.7) * k - btn.offsetHeight / 2;
+  btn.style.right = 'auto';
+  btn.style.left = `${Math.max(cRect.left - wrapRect.left + 6, x)}px`;
+  btn.style.top = `${y}px`;
+}
+window.addEventListener('resize', positionMoveButton);
 
 /* ---------- LinkedIn post skeleton ----------
  * Deliberately a skeleton, not a finished post: the [bracketed] parts are
@@ -768,6 +614,7 @@ function buildAltText(d) {
   text += d.cohort ? ` (${d.cohort} cohort).` : '.';
   if (d.country) text += ` Location: ${d.country}.`;
   if (d.focus) text += ` ${CONFIG.focusLabel}: ${d.focus}.`;
+  if (d.quote) text += ` Quote: “${d.quote}”`;
   return text;
 }
 
@@ -800,16 +647,22 @@ $('copy-post').addEventListener('click', async () => {
   buildSwatches();
   buildFormOptions();
   $('linkedin-page').href = CONFIG.linkedinPage;
-  await Promise.all(Object.entries(CONFIG.logos).map(async ([key, src]) => {
-    try { state.logos[key] = await loadImage(src); } catch { /* fall back to wordmark */ }
-  }));
+  await Promise.all([
+    ...Object.entries(CONFIG.logos).map(async ([key, src]) => {
+      try { state.logos[key] = await loadImage(src); } catch { /* the preview still works */ }
+    }),
+    // the blank card artwork for each theme
+    ...CONFIG.themes.map(async (t) => {
+      try { state.cards[t.id] = await loadImage(t.image); } catch { /* falls back to a plain color */ }
+    }),
+  ]);
   render();
   // Re-render once web fonts are ready so the canvas uses the brand fonts
   try {
     await Promise.all([
-      document.fonts.load(font(900, 40)),
-      document.fonts.load(font(700, 40)),
-      document.fonts.load(font(400, 40)),
+      document.fonts.load(font(600, 40, CONFIG.cardFont)),
+      document.fonts.load(font(800, 40, CONFIG.cardFont)),
+      document.fonts.load(font(900, 40, CONFIG.cardFont)),
     ]);
     await document.fonts.ready;
   } catch { /* system font fallback is fine */ }

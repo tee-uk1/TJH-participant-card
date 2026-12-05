@@ -142,7 +142,6 @@ body {
 
 /* ---------- form ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 label, .label { font-weight: 700; font-size: 15px; color: var(--lapis); }
 .req { color: var(--saffron-dark); }
 .opt { font-weight: 400; color: var(--muted); }
@@ -169,9 +168,6 @@ input[type="file"] { font-size: 14px; }
 .photo-controls label { font-weight: 400; color: var(--text); }
 .photo-controls input[type="range"] { flex: 1; accent-color: var(--lapis); }
 
-.seg { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-.seg label { font-weight: 400; color: var(--text); display: flex; gap: 6px; align-items: center; cursor: pointer; }
-.seg input { accent-color: var(--lapis); }
 
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatch {
@@ -305,5 +301,4 @@ canvas.dragging { cursor: grabbing; }
   .actions .btn { flex: 1 1 100%; }
   /* 16px+ stops iOS Safari zooming in when a field is tapped */
   input[type="text"], textarea, select { font-size: 16px; }
-  .field-row { grid-template-columns: 1fr; }
 }
