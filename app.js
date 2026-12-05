@@ -29,7 +29,9 @@ const CONFIG = {
     // Where things sit on the 1080×1080 card, measured from the blank artwork
     photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
     quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
-    nameBlock: { x: 34, lastBaseline: 873, maxWidth: 560 },
+    // Name and role sit exactly where the designer put them; the country goes
+    // underneath, just above the top of the cohort line
+    nameBlock: { x: 34, firstBaseline: 821, maxTextBaseline: 873, maxCountryBaseline: 912, maxWidth: 560, countryMaxWidth: 420 },
     cohort: { x: 551, baseline: 989, size: 100 },
   },
 };
@@ -274,13 +276,25 @@ function drawCard(d, t) {
     const rf = fitText(role, 800, 44, 24, B.maxWidth, 1, CONFIG.cardFont);
     lines.push({ text: rf.lines[0], size: rf.size, weight: 800 });
   }
-  if (d.country) lines.push({ text: d.country, size: 30, weight: 600, pin: true });
+  if (d.country) {
+    // shrink very long country names to fit
+    const cf = fitText(d.country, 600, 30, 22, B.countryMaxWidth, 1, CONFIG.cardFont);
+    lines.push({ text: cf.lines[0], size: cf.size, weight: 600, pin: true });
+  }
 
+  // Lay the lines out from the design's name position, then only move the
+  // block up if a two-line name pushes it past the space available
   const lineH = (l) => l.size * 1.18;
-  let base = B.lastBaseline - lines.slice(1).reduce((sum, l) => sum + lineH(l), 0);
+  const baselines = [];
+  lines.forEach((l, i) => baselines.push(i === 0 ? B.firstBaseline : baselines[i - 1] + lineH(l)));
+  let overflow = 0;
+  lines.forEach((l, i) => {
+    const limit = l.pin ? B.maxCountryBaseline : B.maxTextBaseline;
+    overflow = Math.max(overflow, baselines[i] - limit);
+  });
   ctx.textAlign = 'left';
   lines.forEach((l, i) => {
-    if (i > 0) base += lineH(l);
+    const base = baselines[i] - overflow;
     let x = B.x;
     if (l.pin) {
       drawPin(x + l.size * 0.32, base, l.size * 1.05, C.text, t.swatch[0]);
@@ -322,6 +336,13 @@ function render() {
   $('drag-hint').hidden = !state.photo;
   $('move-photo').hidden = !state.photo;
   positionMoveButton();
+  // Quote counter, and what the skill focus does right now
+  $('quote-counter').textContent = `${$('quote').value.length}/150`;
+  const focusHint = $('focus-hint');
+  focusHint.textContent = d.quote
+    ? 'Your quote is shown on the card. Your focus is still used in your LinkedIn post.'
+    : 'With no quote, this is shown in the circle on your card.';
+  focusHint.classList.toggle('active', !d.quote);
   const ready = !!$('fullName').value.trim();
   $('download').disabled = !ready;
   $('copy-image').disabled = !ready;
