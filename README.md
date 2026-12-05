@@ -8,7 +8,7 @@ It's a prototype that will be refined through the Kaizen process.
 
 ## What it does
 
-- **Form:** full name and a quote (both required), role and organization (both optional, so nobody has to share their employment status), cohort, country (used in the LinkedIn post) and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
+- **Form:** full name and a quote (both required), role and organization (both optional, so nobody has to share their employment status), cohort and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
 - **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square, saved at 2000×2000 to match the artwork, which suits the LinkedIn feed.
 - **Photo:** zoom with a slider. To reposition it, tap the bright yellow **Move photo** button (on the photo itself, or next to the photo field), drag the photo (mouse or touch), then tap **Done**. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time. The button pulses briefly whenever a photo is added.
   - Without a photo, the circle shows the person's initials (e.g. "EG"), and a tip suggests adding a photo. Before a name is typed, it shows "YOUR PHOTO HERE".
@@ -47,7 +47,7 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 | `quoteMinLength`, `quoteMaxLength` | How long the quote must be (40) and can be (120). If you change the maximum, change `maxlength` on the quote box in `index.html` too |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
-| `postOpeners`, `postCountry`, `postQuote`, `postQuoteMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{quote}`, `{country}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant. The country line ("Joining from Canada…") is left out if they skip the country |
+| `postOpeners`, `postQuote`, `postQuoteMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{quote}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant |
 | `postHashtags` | Hashtags at the end of the post |
 | `cohorts` | Rules for the cohort dropdown (see below) |
 
@@ -71,7 +71,6 @@ Commit the change to `main` and the live site updates in about 2 minutes.
 | `style.css` | Page styling, including the phone layout | Developers |
 | `app.js` | Card themes, layout positions and drawing, the post and alt text, download/copy/share, Move photo mode | Developers |
 | `cohorts.js` | Works out the quarters in the cohort dropdown | Developers |
-| `countries.js` | Country suggestions for the Country field | Rarely |
 | `assets/cards/` | The blank card artwork, one image per color (2000×2000) | Designer |
 | `assets/logo-lapis.png` | The Job Hackers logo in the page's top bar | Rarely |
 

@@ -125,7 +125,6 @@ function getData() {
     fullName: fixLowercaseName(v('fullName')) || 'Your Name',
     role: v('role'),
     company: v('company'),
-    country: v('country'),
     cohort: v('cohort'),          // e.g. "Q4 2026"
     quote: stripQuoteMarks(v('quote')),
   };
@@ -372,12 +371,10 @@ function buildPost(d) {
   const vars = {
     cohort: d.cohort ? `the ${d.cohort} cohort` : 'the latest cohort',
     quote: d.quote,
-    country: d.country,
     courseUrl: CONFIG.courseUrl,
   };
   return [
     fill(CONFIG.postOpeners[openerIndex], vars),
-    ...(d.country ? [fill(CONFIG.postCountry, vars)] : []),
     d.quote ? fill(CONFIG.postQuote, vars) : CONFIG.postQuoteMissing,
     ...CONFIG.postParagraphs.map((p) => fill(p, vars)),
     CONFIG.postHashtags.join(' '),
@@ -449,7 +446,7 @@ $('new-opener').addEventListener('click', () => {
   updatePost(getData());
 });
 
-/** Fill the cohort dropdown and country suggestions. */
+/** Fill the cohort dropdown. */
 function buildFormOptions() {
   const today = cohortToday();
   const current = quarterLabel(defaultCohort(today));
@@ -460,8 +457,6 @@ function buildFormOptions() {
   });
 
 
-  const list = $('country-list');
-  COUNTRIES.forEach((c) => list.appendChild(new Option(c)));
 }
 
 $('photo').addEventListener('change', async (e) => {
