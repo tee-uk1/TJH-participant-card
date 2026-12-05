@@ -22,10 +22,8 @@ const SETTINGS = {
   program: 'Agile MBA™',
 
   /* ---------- Card wording ---------- */
-  headlineIntro: "I'm taking part in",   // shown above "AGILE MBA™"
-  focusLabel: 'Building skills in',      // label on the skill-focus chip
-  // Two short items shown under the cohort in the card's footer
-  cardFooter: ['#AlwaysAJobHacker', 'thejobhackers.org'],
+  focusLabel: 'Building skills in',      // shown in the circle when there's no quote
+  quoteFallback: '#AlwaysAJobHacker',    // shown in the circle when there's no quote or focus
 
   /* ---------- Links ---------- */
   courseUrl: 'https://www.thejobhackers.org/participant/',
