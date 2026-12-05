@@ -23,8 +23,9 @@ const CONFIG = {
   // Shared by every theme (the blanks all use the same layout)
   card: {
     size: 1080,
+    // Same on every color (design rule): only the background artwork changes
     text: '#333399',        // Lapis: name, role, country, cohort
-    quoteText: '#FFFFFF',   // text inside the quote circle
+    quoteText: '#FFFFFF',   // everything inside the quote circle is always white
     // Where things sit on the 1080×1080 card, measured from the blank artwork
     photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
     quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
