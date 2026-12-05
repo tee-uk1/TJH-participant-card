@@ -470,10 +470,10 @@ $('photo').addEventListener('change', async (e) => {
     $('zoom').value = 1;
     $('photo-controls').hidden = false;
     setMoving(false);
-    // Pulse the Move photo button a few times so people notice it
+    // Show and pulse the on-card Move photo button for a few seconds so people notice it
     const fab = $('move-photo');
     fab.classList.remove('pulse');
-    requestAnimationFrame(() => requestAnimationFrame(() => fab.classList.add('pulse')));
+    requestAnimationFrame(() => requestAnimationFrame(() => { fab.classList.add('pulse'); showCardButton(3000); }));
   } catch {
     alert('Sorry, that image could not be read. Please try a JPG or PNG.');
   }
@@ -576,9 +576,53 @@ function setMoving(on) {
   $('move-hint').hidden = !state.moving;
   canvas.classList.toggle('moving', state.moving);
   $('canvas-wrap').classList.toggle('moving', state.moving);
-  if (!state.moving) endDrag();
+  if (state.moving) showCardButton(1000);  // on-card "Done" shows briefly, then fades out of the way
+  else { endDrag(); hideCardButton(); }      // the form's button stays visible the whole time
 }
 $('move-photo').addEventListener('click', () => setMoving(!state.moving));
+
+/* ---------- on-card Move photo button: appears over the photo only when needed ----------
+ * Mouse: shows while the pointer is over the photo. Touch: tapping the photo
+ * shows it for a few seconds. In Move mode the on-card "Done" shows for 1s
+ * and fades; the form's button stays, and tapping off the card also finishes. */
+let cardBtnTimer = null;
+function showCardButton(ms) {
+  const btn = $('move-photo');
+  if (btn.hidden) return;
+  btn.classList.add('show');
+  clearTimeout(cardBtnTimer);
+  if (ms) cardBtnTimer = setTimeout(hideCardButton, ms);
+}
+function hideCardButton() {
+  clearTimeout(cardBtnTimer);
+  $('move-photo').classList.remove('show');
+}
+function overPhoto(e) {
+  if (!state.photo || !state.avatar) return false;
+  const p = toCanvas(e);
+  return Math.hypot(p.x - state.avatar.cx, p.y - state.avatar.cy) <= state.avatar.r * 1.1;
+}
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || state.moving) return;
+  if (overPhoto(e)) showCardButton();
+  else { clearTimeout(cardBtnTimer); cardBtnTimer = setTimeout(hideCardButton, 250); }
+});
+canvas.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'mouse' && !state.moving) { clearTimeout(cardBtnTimer); cardBtnTimer = setTimeout(hideCardButton, 250); }
+});
+// keep it visible while the mouse is on the button itself
+$('move-photo').addEventListener('pointerenter', () => { if (!state.moving) showCardButton(); });
+$('move-photo').addEventListener('pointerleave', () => { if (!state.moving) { cardBtnTimer = setTimeout(hideCardButton, 250); } });
+// touch: tap the photo to reveal the button for a few seconds
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' && !state.moving && overPhoto(e)) showCardButton(3000);
+});
+// tapping or clicking anywhere off the card finishes Move mode
+document.addEventListener('pointerdown', (e) => {
+  if (!state.moving) return;
+  if (e.target === canvas || e.target.closest('#move-photo, #move-photo-form')) return;
+  setMoving(false);
+});
 // The form's button also brings the card into view (on phones it's further down the page)
 $('move-photo-form').addEventListener('click', () => {
   setMoving(!state.moving);
