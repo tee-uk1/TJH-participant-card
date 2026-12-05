@@ -10,9 +10,10 @@ It's a prototype that will be refined through the Kaizen process.
 
 - **Form:** full name and a quote (both required), role and organization (both optional, so nobody has to share their employment status), cohort and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
 - **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square, saved at 2000×2000 to match the artwork, which suits the LinkedIn feed.
-- **Photo:** zoom with a slider. To reposition it, use the bright yellow **Move photo** button, drag the photo (mouse or touch), then press **Done** or tap anywhere off the card. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time.
-  - The button next to the photo field is always there, and stays as **Done** while moving.
-  - The one on the card only appears when it's useful: when the mouse is over the photo, for a few seconds after tapping the photo on a phone, and for 3 seconds (with a pulse) after a photo is added. In Move mode its **Done** shows for 1 second, then fades so it doesn't cover the photo while dragging.
+- **Photo:** zoom with a slider. To reposition it: hover over the photo and the bright yellow **Move photo** button appears; click it, drag the photo (mouse or touch) until you're happy, then click **Done**. The photo locks in place and the button fades away. To move it again, move off the photo and back on. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time.
+  - On phones (no hover), tap the photo to show the button.
+  - After a photo is added, the button shows (with a pulse) for 3 seconds so people notice it.
+  - There's also a matching button next to the photo field, which is always visible.
   - Without a photo, the circle shows the person's initials (e.g. "EG"), and a tip suggests adding a photo. Before a name is typed, it shows "YOUR PHOTO HERE".
 - **Getting the card out:**
   - **Download PNG** on any device.

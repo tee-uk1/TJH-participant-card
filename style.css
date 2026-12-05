@@ -255,7 +255,7 @@ canvas {
 .move-fab[hidden], .move-hint[hidden], .drag-hint[hidden] { display: none; }
 .move-fab.inline { position: static; box-shadow: none; }
 /* The on-card button is hidden until the photo is hovered or tapped (see app.js) */
-.move-fab:not(.inline) { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.move-fab:not(.inline) { opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
 .move-fab:not(.inline).show,
 .move-fab:not(.inline):focus-visible { opacity: 1; pointer-events: auto; }
 .move-fab.pulse { animation: move-pulse 1.2s ease-in-out 3; }
