@@ -30,7 +30,7 @@ const CONFIG = {
     photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
     quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
     nameBlock: { x: 34, lastBaseline: 873, maxWidth: 560 },
-    cohort: { x: 551, baseline: 996, size: 118 },
+    cohort: { x: 551, baseline: 989, size: 100 },
   },
 };
 
