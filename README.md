@@ -43,6 +43,7 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 
 | Setting | What it controls |
 |---|---|
+| `org`, `program` | The names used in the image description (alt text) |
 | `quoteMinLength`, `quoteMaxLength` | How long the quote must be (40) and can be (120). If you change the maximum, change `maxlength` on the quote box in `index.html` too |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
@@ -72,7 +73,7 @@ Commit the change to `main` and the live site updates in about 2 minutes.
 | `cohorts.js` | Works out the quarters in the cohort dropdown | Developers |
 | `countries.js` | Country suggestions for the Country field | Rarely |
 | `assets/cards/` | The blank card artwork, one image per color (2000×2000) | Designer |
-| `assets/` | The Job Hackers logos (used on the page, and in the photo circle when there's no photo) | Rarely |
+| `assets/logo-lapis.png` | The Job Hackers logo in the page's top bar | Rarely |
 
 To add or replace a color, put the new blank in `assets/cards/` and add it to `CONFIG.themes` in `app.js`. It needs to use the same layout as the others.
 
