@@ -50,7 +50,7 @@
       </div>
 
       <div class="field">
-        <label for="country">Country <span class="opt">(optional)</span></label>
+        <label for="country">Country <span class="opt">(optional, used in your LinkedIn post)</span></label>
         <input id="country" name="country" type="text" maxlength="40" list="country-list" placeholder="Start typing your country" autocomplete="country-name" />
         <datalist id="country-list"></datalist>
       </div>
@@ -61,16 +61,10 @@
       </div>
 
       <div class="field">
-        <label for="quote">Your quote <span class="opt">(optional)</span> <span class="counter" id="quote-counter">0/150</span></label>
-        <p class="hint field-intro">Why are you taking the Agile MBA&trade;, and what do you hope to achieve? It goes in the circle on your card.</p>
-        <textarea id="quote" name="quote" rows="3" maxlength="150" placeholder="e.g. I want to help my team deliver what customers really need, and grow into an Agile leadership role."></textarea>
-        <p class="hint">Not sure what to write? Leave this blank and choose a skill improvement focus below instead.</p>
-      </div>
-
-      <div class="field">
-        <label for="focus">Skill improvement focus <span class="opt">(optional)</span></label>
-        <select id="focus" name="focus"></select>
-        <p class="hint" id="focus-hint"></p>
+        <label for="quote">Your quote <span class="req">*</span> <span class="counter" id="quote-counter">0/150</span></label>
+        <p class="hint field-intro">Why are you taking the Agile MBA&trade;, and what do you hope to achieve? Take a moment to think about it: this is your "why", in your own words, and it goes in the circle on your card.</p>
+        <textarea id="quote" name="quote" rows="3" maxlength="150" required placeholder="e.g. I want to help my team deliver what customers really need, and grow into an Agile leadership role."></textarea>
+        <p class="hint" id="quote-hint"></p>
       </div>
 
       <div class="field">
@@ -104,6 +98,7 @@
         <button type="button" id="copy-image" class="btn secondary">Copy image</button>
         <button type="button" id="share-image" class="btn secondary" hidden>Share…</button>
       </div>
+      <p class="ready-hint" id="ready-hint" aria-live="polite"></p>
       <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
       <p class="nudge" id="photo-nudge">📸 Cards with a photo get noticed more. Add yours under <a href="#photo">Your photo</a>.</p>
     </section>

@@ -8,7 +8,7 @@ It's a prototype that will be refined through the Kaizen process.
 
 ## What it does
 
-- **Form:** full name (required), role, organization, country, cohort, skill improvement focus, an optional quote and an optional photo.
+- **Form:** full name and a quote (both required), role, organization, cohort, country (used in the LinkedIn post) and an optional photo.
 - **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square (1080×1080), which suits the LinkedIn feed.
 - **Photo:** zoom with a slider. To reposition it, tap the bright yellow **Move photo** button (on the photo itself, or next to the photo field), drag the photo (mouse or touch), then tap **Done**. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time. The button pulses briefly whenever a photo is added.
   - Without a photo, the preview shows "YOUR PHOTO HERE" and a tip suggests adding one.
@@ -30,11 +30,11 @@ It's a prototype that will be refined through the Kaizen process.
 Each color is a blank piece of the designer's artwork (`assets/cards/`). It already contains the logo band, "I'm taking part in the AGILE MBA™", the white loop arrows, the brush-stroke photo ring, the empty quote circle and www.thejobhackers.org. The tool draws the rest on top, in Montserrat:
 
 - **Photo:** inside the brush-stroke ring on the left.
-- **Name** and **Role, Organization** at the bottom left, in exactly the designer's position. The **country** (with a location pin) goes underneath, just above the cohort line, so adding it doesn't move anything else. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles and countries shrink so they never run into the quote circle.
-- **Quote circle:** the participant's quote: why they're taking the Agile MBA™ and what they hope to achieve, up to 150 characters, sized to fit the circle. If they leave it blank, the circle shows "BUILDING SKILLS IN" and their skill focus instead (the form tells them this). If there's neither, it shows `#AlwaysAJobHacker`.
+- **Name** and **Role, Organization** at the bottom left, in exactly the designer's position. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles shrink so they never run into the quote circle.
+- **Quote circle:** the participant's own quote: why they're taking the Agile MBA™ and what they hope to achieve. It's **required** (at least 20 characters, up to 150), because the course is about thinking things through rather than taking the easy option. Download, Copy image and Share stay locked until it's written, and the page says what's missing. The preview shows "YOUR QUOTE HERE" until then.
 - **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
-Text colors are the same on every card: the name, role, country and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
+Text colors are the same on every card: the name, role and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
 
 The positions of the photo, quote circle, name block and cohort are in `CONFIG.card` in `app.js`, measured from the blank artwork. If the designer changes the layout, update those numbers.
 
@@ -44,12 +44,10 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 
 | Setting | What it controls |
 |---|---|
-| `focusLabel` | Shown above the skill focus in the circle when there's no quote ("Building skills in") |
-| `quoteFallback` | Shown in the circle when there's no quote or focus (`#AlwaysAJobHacker`) |
+| `quoteMinLength`, `quoteMaxLength` | How long the quote must be (20) and can be (150) |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
-| `focusOptions` | The skill improvement focus dropdown |
-| `postOpeners`, `postFocus`, `postFocusMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{focus}`, `{focusLine}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant |
+| `postOpeners`, `postCountry`, `postQuote`, `postQuoteMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{quote}`, `{country}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant. The country line ("Joining from Canada…") is left out if they skip the country |
 | `postHashtags` | Hashtags at the end of the post |
 | `cohorts` | Rules for the cohort dropdown (see below) |
 
@@ -68,7 +66,7 @@ Commit the change to `main` and the live site updates in about 2 minutes.
 
 | File | What it is | Who edits it |
 |---|---|---|
-| `config.js` | Wording, links, focus list, post text, hashtags, cohort rules | Anyone |
+| `config.js` | Wording, links, quote length, post text, hashtags, cohort rules | Anyone |
 | `index.html` | The page and form | Developers |
 | `style.css` | Page styling, including the phone layout | Developers |
 | `app.js` | Card themes, layout positions and drawing, the post and alt text, download/copy/share, Move photo mode | Developers |
