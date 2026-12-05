@@ -30,8 +30,8 @@ It's a prototype that will be refined through the Kaizen process.
 Each color is a blank piece of the designer's artwork (`assets/cards/`). It already contains the logo band, "I'm taking part in the AGILE MBA™", the white loop arrows, the brush-stroke photo ring, the empty quote circle and www.thejobhackers.org. The tool draws the rest on top, in Montserrat:
 
 - **Photo:** inside the brush-stroke ring on the left.
-- **Name**, then **Role, Organization**, then **country** with a location pin, at the bottom left. Long names shrink to fit, and wrap onto two lines only when they're very long. Long roles shrink so they never run into the quote circle.
-- **Quote circle:** the participant's quote, sized to fit the circle. If there's no quote, it shows "BUILDING SKILLS IN" and their skill focus. If there's neither, it shows `#AlwaysAJobHacker`.
+- **Name** and **Role, Organization** at the bottom left, in exactly the designer's position. The **country** (with a location pin) goes underneath, just above the cohort line, so adding it doesn't move anything else. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles and countries shrink so they never run into the quote circle.
+- **Quote circle:** the participant's quote: why they're taking the Agile MBA™ and what they hope to achieve, up to 150 characters, sized to fit the circle. If they leave it blank, the circle shows "BUILDING SKILLS IN" and their skill focus instead (the form tells them this). If there's neither, it shows `#AlwaysAJobHacker`.
 - **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
 Text colors are the same on every card: the name, role, country and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
