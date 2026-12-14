@@ -19,18 +19,15 @@
     </div>
   </nav>
 
-  <div class="hero">
-    <header class="site-header">
-      <p class="eyebrow">Agile MBA&trade; Participants</p>
-      <h1>Participant Card Generator</h1>
-      <p class="lede">Make a personalized card that shows you're taking part in the Agile MBA&trade;, ready to share on LinkedIn.</p>
-      <ol class="steps">
-        <li><span class="num">1</span>Add your details</li>
-        <li><span class="num">2</span>Pick a style</li>
-        <li><span class="num">3</span>Download or copy your card</li>
-      </ol>
-    </header>
-  </div>
+  <header class="site-header">
+    <h1>Your Agile MBA&trade; participant card</h1>
+    <p class="lede">Make a personalized card that shows you're taking part in the Agile MBA&trade;, ready to share on LinkedIn.</p>
+    <ol class="steps">
+      <li>Add your details</li>
+      <li>Pick a style</li>
+      <li>Download or copy your card</li>
+    </ol>
+  </header>
 
   <main class="layout">
     <form id="card-form" class="panel" autocomplete="on" novalidate>
@@ -71,7 +68,7 @@
           <button type="button" id="remove-photo" class="link-btn">Remove</button>
         </div>
         <div class="drag-hint" id="drag-hint" hidden>
-          <button type="button" id="move-photo-form" class="move-fab inline" aria-pressed="false">✥ Move photo</button>
+          <button type="button" id="move-photo-form" class="move-fab inline" aria-pressed="false"><svg class="i i-move" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><svg class="i i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lbl">Move photo</span></button>
           <span class="hint">to reposition it on the card</span>
         </div>
       </div>
@@ -85,9 +82,9 @@
     <section class="panel preview-panel">
       <div class="canvas-wrap" id="canvas-wrap">
         <canvas id="card" width="1080" height="1080" role="img" aria-label="Preview of your participant card"></canvas>
-        <button type="button" id="move-photo" class="move-fab" aria-pressed="false" hidden>✥ Move photo</button>
+        <button type="button" id="move-photo" class="move-fab" aria-pressed="false" hidden><svg class="i i-move" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><svg class="i i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lbl">Move photo</span></button>
       </div>
-      <p class="move-hint" id="move-hint" hidden>Drag the photo until you're happy with it, then press <strong>✓ Done</strong> to lock it in place.</p>
+      <p class="move-hint" id="move-hint" hidden>Drag the photo until you're happy with it, then press <strong>Done</strong> to lock it in place.</p>
       <div class="actions">
         <button type="button" id="download" class="btn primary">Download PNG</button>
         <button type="button" id="copy-image" class="btn secondary">Copy image</button>
@@ -95,7 +92,7 @@
       </div>
       <p class="ready-hint" id="ready-hint" aria-live="polite"></p>
       <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
-      <p class="nudge" id="photo-nudge">📸 Cards with a photo get noticed more. Add yours under <a href="#photo">Your photo</a>.</p>
+      <p class="nudge" id="photo-nudge">Cards with a photo get noticed more. Add yours under <a href="#photo">Your photo</a>.</p>
     </section>
 
     <section class="panel post-panel" aria-labelledby="post-title">
@@ -126,7 +123,7 @@
           </div>
 
           <div class="how-to">
-            <span class="label">How to post on LinkedIn</span>
+            <h3 class="label">How to post on LinkedIn</h3>
             <ol>
               <li>Click <strong>Start a post</strong>.</li>
               <li>Add your card: upload the PNG, or paste it if you used <strong>Copy image</strong>.</li>

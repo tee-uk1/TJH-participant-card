@@ -1,21 +1,21 @@
 /* General Job Hackers styling: soft tinted backgrounds (no stark white),
-   Lapis headings, Lapis-outlined cards and Deep Saffron pill buttons, in Lato.
-   Every color comes from the brand tonal maps (Lapis, Saffron, Sunglow, Green). */
+   Lapis headings, Lapis-outlined panels and Deep Saffron pill buttons, in Lato.
+   Every color comes from the brand tonal maps (Lapis, Saffron, Sunglow, Green).
+   Panels are flat: a border, no shadow. The card preview is the only object
+   that sits up off the page. */
 :root {
   --bg: #f6f6fc;        /* lightest Lapis tint */
-  --bg-alt: #f6f6fc;    /* lightest Lapis tint (behind the card preview) */
-  --hero: #d9d9f2;      /* Lapis tint */
   --panel: #fffbf7;     /* lightest Saffron tint */
   --field: #f6f6fc;
   --on-saffron: #fffbf7;
   --text: #4b4b81;
-  --muted: #62626a;
+  --muted: #4b4b81;     /* secondary text stays in the Lapis family, never gray */
   --border: #d9d9f2;
   --lapis: #333399;
   --lapis-dark: #1f1f5e;
   --saffron: #ff9933;
   --saffron-dark: #f77c00;
-  --radius: 16px;
+  --radius: 14px;
   font-family: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -26,7 +26,12 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  caret-color: var(--lapis);
+  accent-color: var(--lapis);
 }
+::selection { background: #ffcc33; color: var(--lapis-dark); } /* Sunglow */
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+a { text-underline-offset: 0.18em; }
 
 /* ---------- top bar (like the site nav) ---------- */
 .topbar { border-bottom: 1px solid var(--border); background: var(--bg); }
@@ -49,55 +54,47 @@ body {
 }
 
 /* ---------- page header ---------- */
-.hero { background: var(--hero); border-bottom: 1px solid #cacaed; }
 .site-header {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 44px 24px 36px;
-  text-align: center;
-}
-.eyebrow {
-  margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #4646c1; /* Lapis */
+  padding: 40px 24px 8px;
 }
 .site-header h1 {
-  margin: 0 0 10px;
-  font-size: 40px;
+  margin: 0 0 8px;
+  font-size: 38px;
   font-weight: 900;
   color: var(--lapis);
-  line-height: 1.15;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
-.lede { margin: 0 auto; color: var(--text); max-width: 680px; font-size: 18px; }
+.lede { margin: 0; color: var(--text); max-width: 60ch; font-size: 18px; }
+/* The order matters, so the steps keep their numbers, set as plain figures */
 .steps {
   list-style: none;
+  counter-reset: step;
   padding: 0;
-  margin: 22px auto 0;
+  margin: 18px 0 0;
   display: flex;
-  justify-content: center;
-  gap: 12px 28px;
   flex-wrap: wrap;
+  gap: 6px 28px;
   color: var(--lapis-dark);
+  font-size: 15px;
   font-weight: 700;
 }
-.steps li { display: flex; align-items: center; gap: 8px; }
-.steps .num {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  background: var(--lapis);
-  color: var(--on-saffron);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 14px;
+.steps li { counter-increment: step; display: flex; align-items: baseline; gap: 8px; }
+.steps li::before {
+  content: counter(step);
+  font-weight: 900;
+  color: var(--saffron-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- layout ---------- */
 .layout {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 24px 56px;
+  padding: 28px 24px 56px;
   display: grid;
   grid-template-columns: minmax(300px, 420px) 1fr;
   gap: 24px;
@@ -112,7 +109,6 @@ body {
   border: 1px solid var(--lapis);
   border-radius: var(--radius);
   padding: 24px;
-  box-shadow: 0 10px 28px rgba(31, 31, 94, 0.10), 0 2px 6px rgba(31, 31, 94, 0.06);
 }
 
 /* LinkedIn post: its own full-width box under the form and preview */
@@ -127,12 +123,8 @@ body {
 }
 .post-side { display: flex; flex-direction: column; gap: 18px; }
 .post-grid .post { margin-top: 0; }
-.how-to {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-}
+.how-to { border-top: 1px solid var(--border); padding-top: 16px; }
+.how-to h3 { margin: 0; }
 .how-to ol { margin: 8px 0 0; padding-left: 20px; color: var(--text); font-size: 15px; }
 .how-to li + li { margin-top: 6px; }
 .how-to a { color: var(--lapis); font-weight: 700; }
@@ -166,7 +158,20 @@ input[type="text"]:focus, textarea:focus, select:focus {
   outline-offset: 1px;
   border-color: transparent;
 }
-input[type="file"] { font-size: 14px; }
+input[type="file"] { font: inherit; font-size: 14px; color: var(--text); }
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 700;
+  margin-right: 12px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lapis);
+  box-shadow: inset 0 0 0 2px var(--lapis);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--border); }
 
 .photo-controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .photo-controls[hidden] { display: none; }
@@ -176,23 +181,26 @@ input[type="file"] { font-size: 14px; }
 
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatch {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  border: 2px solid transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px 6px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--field);
+  font: inherit;
+  font-size: 14px;
+  color: var(--lapis-dark);
   cursor: pointer;
-  padding: 0;
-  box-shadow: 0 0 0 1px var(--border);
 }
-.swatch { width: auto; height: auto; border-radius: 999px; padding: 6px 12px 6px 6px; display: inline-flex; align-items: center; gap: 8px; background: var(--field); font: inherit; font-size: 14px; color: var(--lapis-dark); }
+.swatch:hover { border-color: #cacaed; } /* Lapis tint */
 .swatch .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
-.swatch[aria-checked="true"] { border-color: var(--lapis); box-shadow: 0 0 0 1px var(--lapis); font-weight: 700; }
+.swatch[aria-checked="true"] { border-color: var(--lapis); box-shadow: inset 0 0 0 1px var(--lapis); font-weight: 700; }
 
 /* ---------- preview ---------- */
 .canvas-wrap {
   position: relative;
-  background: var(--bg-alt);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 8px;
   display: flex;
   justify-content: center;
 }
@@ -201,33 +209,31 @@ canvas {
   max-height: 70vh;
   height: auto;
   border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(31, 31, 94, 0.18);
+  box-shadow: 0 12px 28px -8px rgba(31, 31, 94, 0.30), 0 2px 6px rgba(31, 31, 94, 0.10);
 }
 
 .actions { display: flex; justify-content: center; gap: 12px; margin: 22px 0 8px; flex-wrap: wrap; }
 .btn {
   font: inherit;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   border: 0;
   border-radius: 999px;
-  padding: 10px 28px;
+  padding: 11px 28px;
   cursor: pointer;
 }
-.btn.primary { background: var(--saffron); color: var(--on-saffron); }
+/* Lapis-dark on Saffron: the light text it replaced was about 2:1 contrast */
+.btn.primary { background: var(--saffron); color: var(--lapis-dark); }
 .btn.primary:hover { background: var(--saffron-dark); }
+.btn:active { transform: translateY(1px); }
 .btn.secondary { background: transparent; color: var(--lapis); box-shadow: inset 0 0 0 2px var(--lapis); }
 .btn.secondary:hover { background: var(--border); }
 .nudge {
   text-align: center;
   font-size: 15px;
-  color: var(--lapis-dark);
-  background: var(--bg);
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
+  color: var(--text);
   margin: 4px auto 0;
-  max-width: 520px;
+  max-width: 46ch;
 }
 .nudge[hidden] { display: none; }
 .nudge a { color: var(--lapis); font-weight: 700; }
@@ -236,13 +242,16 @@ canvas {
    the card's top-right corner, with a matching one next to the photo field. */
 .move-fab {
   position: absolute;
-  top: 30px;
-  right: 30px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font: inherit;
   font-size: 16px;
   font-weight: 900;
-  padding: 10px 18px;
+  padding: 10px 18px 10px 14px;
   border: 0;
   border-radius: 999px;
   background: #ffcc33;            /* Sunglow */
@@ -251,6 +260,9 @@ canvas {
   cursor: pointer;
 }
 .move-fab:hover { background: #ffd147; }   /* Sunglow tint */
+.move-fab .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.move-fab .i-done, .move-fab[aria-pressed="true"] .i-move { display: none; }
+.move-fab[aria-pressed="true"] .i-done { display: block; }
 .move-fab[aria-pressed="true"] { background: var(--lapis); color: var(--on-saffron); }
 .move-fab[hidden], .move-hint[hidden], .drag-hint[hidden] { display: none; }
 .move-fab.inline { position: static; box-shadow: none; }
@@ -261,13 +273,13 @@ canvas {
 .move-fab.pulse { animation: move-pulse 1.2s ease-in-out 3; }
 @keyframes move-pulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(255, 204, 51, 0.45); }
+  50% { transform: scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) { .move-fab.pulse { animation: none; } }
 .drag-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .drag-hint .hint { margin: 0; }
 .move-hint { text-align: center; font-size: 15px; font-weight: 700; color: var(--lapis-dark); margin: 12px 0 0; }
-.canvas-wrap.moving { outline: 3px dashed var(--saffron); outline-offset: -3px; }
+.canvas-wrap.moving { outline: 3px dashed var(--saffron); outline-offset: 4px; }
 canvas.moving { cursor: grab; touch-action: none; }
 canvas.dragging { cursor: grabbing; }
 #alt-text { font-size: 14px; color: var(--text); }
@@ -298,14 +310,14 @@ canvas.dragging { cursor: grabbing; }
   .topbar-inner { padding: 8px 16px; }
   .brand { height: 46px; }
   .tool-name { font-size: 14px; }
-  .site-header { padding: 28px 16px 24px; }
-  .site-header h1 { font-size: 30px; }
+  .site-header { padding: 24px 16px 0; }
+  .site-header h1 { font-size: 28px; }
   .lede { font-size: 16px; }
-  .steps { flex-direction: column; align-items: center; gap: 8px; font-size: 15px; }
+  .steps { flex-direction: column; gap: 4px; }
   .layout { padding: 16px 12px 40px; gap: 16px; }
   .panel { padding: 16px; }
-  .canvas-wrap { padding: 10px; }
-  .move-fab:not(.inline) { top: 12px; right: 12px; font-size: 13px; padding: 7px 11px; } /* compact, clear of the logo */
+  .move-fab:not(.inline) { top: 8px; right: 8px; font-size: 13px; padding: 7px 11px 7px 9px; gap: 6px; }
+  .move-fab:not(.inline) .i { width: 15px; height: 15px; } /* compact, clear of the logo */
   canvas { max-height: none; }
   .actions .btn { flex: 1 1 100%; }
   /* 16px+ stops iOS Safari zooming in when a field is tapped */

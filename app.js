@@ -571,7 +571,7 @@ function setMoving(on) {
   state.moving = on && !!state.photo;
   ['move-photo', 'move-photo-form'].forEach((id) => {
     const btn = $(id);
-    btn.textContent = state.moving ? '✓ Done' : '✥ Move photo';
+    btn.querySelector('.lbl').textContent = state.moving ? 'Done' : 'Move photo';
     btn.setAttribute('aria-pressed', String(state.moving));
   });
   $('move-hint').hidden = !state.moving;
