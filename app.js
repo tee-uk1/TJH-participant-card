@@ -27,7 +27,7 @@ const CONFIG = {
     photo: { cx: 142, cy: 540, r: 192 },     // inside the brush-stroke ring
     quote: { cx: 826, cy: 603, r: 286 },     // the big colored circle
     // Name and role sit exactly where the designer put them
-    nameBlock: { x: 34, firstBaseline: 821, maxTextBaseline: 873, maxWidth: 560 },
+    nameBlock: { x: 34, firstBaseline: 821, maxTextBaseline: 898, maxWidth: 560 },
     cohort: { x: 551, baseline: 989, size: 100 },
   },
 };
@@ -139,17 +139,19 @@ function roleLine(d) {
 
 const cfont = (weight, size) => font(weight, size, CONFIG.cardFont);
 
-/** The photo (or placeholder / logo) clipped to the artwork's photo circle. */
-/** "Edward Gordon" → "EG", "Cher" → "C". */
-function initialsOf(name) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '';
-  const first = words[0][0];
-  const last = words.length > 1 ? words[words.length - 1][0] : '';
-  return (first + last).toUpperCase();
+/** A plain head-and-shoulders silhouette, for people who don't add a photo. */
+function drawAvatar(cx, cy, r) {
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.25, r * 0.32, 0, Math.PI * 2);
+  ctx.fill();
+  // Shoulders: run past the bottom of the circle, which clips them
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + r * 0.9, r * 0.62, r * 0.72, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
-function drawPhoto(cx, cy, r, initials) {
+/** The photo (or avatar) clipped to the artwork's photo circle. */
+function drawPhoto(cx, cy, r) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -168,24 +170,9 @@ function drawPhoto(cx, cy, r, initials) {
     state.offset.y = Math.max(-maxY, Math.min(maxY, state.offset.y));
     ctx.drawImage(img, cx - w / 2 + state.offset.x * d, cy - h / 2 + state.offset.y * d, w, h);
   } else {
-    // The circle runs off the card's left edge, so center on its visible part
-    const vx = (Math.max(0, cx - r) + cx + r) / 2;
+    // No photo: the avatar, centered on the ring itself (which runs off the card's left edge)
     ctx.fillStyle = CONFIG.card.text;
-    ctx.textAlign = 'center';
-    if (initials) {
-      // No photo: the person's initials, in the card's Lapis
-      ctx.font = cfont(900, r * 0.72);
-      ctx.textBaseline = 'middle';
-      ctx.fillText(initials, vx, cy + r * 0.04);
-      ctx.textBaseline = 'alphabetic';
-    } else {
-      // No name yet: show where the photo will go
-      ctx.font = cfont(800, r * 0.2);
-      ctx.textBaseline = 'middle';
-      ctx.fillText('YOUR PHOTO', vx, cy - r * 0.13);
-      ctx.fillText('HERE', vx, cy + r * 0.15);
-      ctx.textBaseline = 'alphabetic';
-    }
+    drawAvatar(cx, cy, r);
   }
   ctx.restore();
 }
@@ -242,35 +229,29 @@ function drawCard(d, t) {
   else { ctx.fillStyle = t.swatch[0]; ctx.fillRect(0, 0, S, S); }
 
   // 2. Photo
-  drawPhoto(C.photo.cx, C.photo.cy, C.photo.r, initialsOf(fixLowercaseName($('fullName').value.trim())));
+  drawPhoto(C.photo.cx, C.photo.cy, C.photo.r);
 
-  // 3. Quote circle: the participant's own quote (required to download)
+  // 3. Quote circle: the participant's own quote, or the default one
   const q = C.quote;
   const right = S - 30;
   ctx.textAlign = 'center';
   ctx.fillStyle = C.quoteText;
-  if (d.quote) {
-    const f = fitInCircle(`“${d.quote}”`, 800, 42, 24, q.cx, q.cy, q.r, right);
-    ctx.font = cfont(800, f.size);
-    f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
-  } else {
-    // Preview only (the card can't be downloaded without a quote)
-    ctx.font = cfont(800, 40);
-    ctx.fillText('YOUR QUOTE', q.cx, q.cy - 8);
-    ctx.fillText('HERE', q.cx, q.cy + 42);
-  }
+  const f = fitInCircle(`“${d.quote || CONFIG.defaultQuote}”`, 800, 42, 24, q.cx, q.cy, q.r, right);
+  ctx.font = cfont(800, f.size);
+  f.lines.forEach((l, i) => ctx.fillText(l, q.cx, f.top + i * f.lh + f.size * 0.36));
 
-  // 4. Name and "Role, Organization", bottom-left
+  // 4. Name, role and organization, each on its own line, bottom-left
   const B = C.nameBlock;
   const lines = [];
   let nf = fitText(d.fullName, 800, 44, 32, B.maxWidth, 1, CONFIG.cardFont);
   if (ctx.measureText(d.fullName).width > B.maxWidth) nf = fitText(d.fullName, 800, 40, 26, B.maxWidth, 2, CONFIG.cardFont);
   nf.lines.forEach((l) => lines.push({ text: l, size: nf.size, weight: 800 }));
-  const role = [d.role, d.company].filter(Boolean).join(', ');
-  if (role) {
-    const rf = fitText(role, 800, 44, 24, B.maxWidth, 1, CONFIG.cardFont);
-    lines.push({ text: rf.lines[0], size: rf.size, weight: 800 });
-  }
+  // Role and organization share one size; with both, it's smaller so that three
+  // lines fit between the photo ring and the cohort
+  const details = [d.role, d.company].filter(Boolean);
+  const fits = details.map((text) => fitText(text, 800, details.length > 1 ? 32 : 44, 24, B.maxWidth, 1, CONFIG.cardFont));
+  const detailSize = Math.min(...fits.map((f) => f.size));
+  fits.forEach((f) => lines.push({ text: f.lines[0], size: detailSize, weight: 800 }));
 
   // Lay the lines out from the design's name position, then only move the
   // block up if a two-line name pushes it past the space available
@@ -320,23 +301,24 @@ function render() {
   $('drag-hint').hidden = !state.photo;
   $('move-photo').hidden = !state.photo;
   positionMoveButton();
-  // Quote: counter and how close it is to the minimum length
-  const qLen = d.quote.length, qMin = CONFIG.quoteMinLength;
+  // Quote: counter, and which quote is on the card
   $('quote-counter').textContent = `${$('quote').value.length}/${CONFIG.quoteMaxLength}`;
+  // Blank uses the default quote; a custom one must be at least as long as the default
+  const qLen = d.quote.length, qMin = CONFIG.defaultQuote.length;
+  const quoteOk = !qLen || qLen >= qMin;
   const qHint = $('quote-hint');
-  qHint.textContent = qLen >= qMin
-    ? 'Great, that’s on your card.'
-    : `Write at least ${qMin} characters to finish your card (${qMin - qLen} to go).`;
+  qHint.textContent = !qLen ? `If you leave this blank, your card will say “${CONFIG.defaultQuote}”.`
+    : quoteOk ? 'Great, that’s on your card.'
+    : `Write at least ${qMin} characters (${qMin - qLen} to go), or leave this blank.`;
   qHint.classList.toggle('done', qLen >= qMin);
 
-  // The card can only be downloaded/copied/shared with a name and a quote
+  // The card can only be downloaded/copied/shared with a name, and no half-written quote
   const hasName = !!$('fullName').value.trim();
-  const hasQuote = qLen >= qMin;
-  const ready = hasName && hasQuote;
+  const ready = hasName && quoteOk;
   $('ready-hint').textContent = ready ? ''
-    : !hasName && !hasQuote ? 'Add your name and your quote to download your card.'
+    : !hasName && !quoteOk ? 'Add your name and finish your quote to download your card.'
     : !hasName ? 'Add your name to download your card.'
-    : 'Finish your quote to download your card.';
+    : 'Finish your quote, or clear it, to download your card.';
   $('download').disabled = !ready;
   $('copy-image').disabled = !ready;
   $('share-image').disabled = !ready;
@@ -674,7 +656,7 @@ function buildAltText(d) {
   const role = roleLine(d);
   let text = `Card announcing that ${name}${role ? `, ${role},` : ''} is taking part in ${CONFIG.org}' ${CONFIG.program}`;
   text += d.cohort ? ` (${d.cohort} cohort).` : '.';
-  if (d.quote) text += ` Quote: “${d.quote}”`;
+  text += ` Quote: “${d.quote || CONFIG.defaultQuote}”`;
   return text;
 }
 

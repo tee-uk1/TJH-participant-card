@@ -8,13 +8,13 @@ It's a prototype that will be refined through the Kaizen process.
 
 ## What it does
 
-- **Form:** full name and a quote (both required), role and organization (both optional, so nobody has to share their employment status), cohort and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
+- **Form:** full name (required), a quote (optional), role and organization (both optional, so nobody has to share their employment status), cohort and an optional photo. Names typed entirely in lowercase get capitalized ("edward gordon" → "Edward Gordon"); anything with a capital is left exactly as typed.
 - **Card:** The Job Hackers' own participant-card design, filled in live as people type. It comes in four colors (**Lapis**, **Lime**, **Saffron** and **Sunglow**) and is square, saved at 2000×2000 to match the artwork, which suits the LinkedIn feed.
 - **Photo:** zoom with a slider. To reposition it: hover over the photo and the bright yellow **Move photo** button appears; click it, drag the photo (mouse or touch) until you're happy, then click **Done**. The photo locks in place and the button fades away. To move it again, move off the photo and back on. Dragging only works in this mode, so the page scrolls normally on phones the rest of the time.
   - On phones (no hover), tap the photo to show the button.
   - After a photo is added, the button shows (with a pulse) for 3 seconds so people notice it.
   - There's also a matching button next to the photo field, which is always visible.
-  - Without a photo, the circle shows the person's initials (e.g. "EG"), and a tip suggests adding a photo. Before a name is typed, it shows "YOUR PHOTO HERE".
+  - Without a photo, the circle shows a plain, neutral avatar, and a tip suggests adding a photo.
 - **Getting the card out:**
   - **Download PNG** on any device.
   - **Copy image**, to paste straight into a LinkedIn post.
@@ -32,8 +32,8 @@ It's a prototype that will be refined through the Kaizen process.
 Each color is a blank piece of the designer's artwork (`assets/cards/`). It already contains the logo band, "I'm taking part in the AGILE MBA™", the white loop arrows, the brush-stroke photo ring, the empty quote circle and www.thejobhackers.org. The tool draws the rest on top, in Montserrat:
 
 - **Photo:** inside the brush-stroke ring on the left.
-- **Name** and **Role, Organization** at the bottom left, in exactly the designer's position. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles shrink so they never run into the quote circle.
-- **Quote circle:** the participant's own quote: why they're taking the Agile MBA™ and what they hope to achieve. It's **required** (at least 40 characters, about one real sentence, and up to 120 so it stays big in the circle), because the course is about thinking things through rather than taking the easy option. Download, Copy image and Share stay locked until it's written, and the page says what's missing. The preview shows "YOUR QUOTE HERE" until then. The card adds its own “ ” marks, so any quote marks people wrap their quote in are removed.
+- **Name**, **role** and **organization** at the bottom left, each on its own line, with the name in exactly the designer's position. With both a role and an organization, those two lines are slightly smaller so they fit above the cohort. Long names shrink to fit and wrap onto two lines only when they're very long (the block then moves up slightly). Long roles shrink so they never run into the quote circle.
+- **Quote circle:** says "Proud to join The Job Hackers community" until the participant writes their own quote (at least as long as the default quote, 39 characters, and up to 120 so it stays big in the circle). The form encourages them to say why they're taking the Agile MBA™ and what they hope to achieve. The card adds its own “ ” marks, so any quote marks people wrap their quote in are removed.
 - **Cohort:** in big type at the bottom, e.g. "Q1 • 2027".
 
 Text colors are the same on every card: the name, role and cohort are always Lapis (`#333399`), and everything inside the quote circle is always white. Only the background artwork changes between colors.
@@ -47,7 +47,7 @@ Everything non-technical is in **`config.js`**, with instructions at the top of 
 | Setting | What it controls |
 |---|---|
 | `org`, `program` | The names used in the image description (alt text) |
-| `quoteMinLength`, `quoteMaxLength` | How long the quote must be (40) and can be (120). If you change the maximum, change `maxlength` on the quote box in `index.html` too |
+| `defaultQuote`, `quoteMaxLength` | The quote shown until someone writes their own (its length is also the minimum for their own), and how long their own can be (120). If you change the maximum, change `maxlength` on the quote box in `index.html` too |
 | `courseUrl` | The course link at the end of the suggested post |
 | `linkedinPage` | The Job Hackers LinkedIn page, linked from the "How to post" guide |
 | `postOpeners`, `postQuote`, `postQuoteMissing`, `postParagraphs` | The suggested LinkedIn post. `{cohort}`, `{quote}` and `{courseUrl}` are filled in automatically; `[brackets]` are prompts for the participant |

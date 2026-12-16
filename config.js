@@ -22,9 +22,10 @@ const SETTINGS = {
   program: 'Agile MBA™',
 
   /* ---------- Quote ----------
-   * Everyone writes their own quote: why they're taking the Agile MBA™
-   * and what they hope to achieve. It's required, and fills the circle. */
-  quoteMinLength: 40,     // characters needed before the card can be downloaded (about one real sentence)
+   * The circle shows the default quote until the participant writes their
+   * own: why they're taking the Agile MBA™ and what they hope to achieve.
+   * Their own quote must be at least as long as the default one. */
+  defaultQuote: 'Proud to join The Job Hackers community',
   quoteMaxLength: 120,    // keeps the quote big in the circle; keep in step with maxlength on the quote box in index.html
 
   /* ---------- Links ---------- */
